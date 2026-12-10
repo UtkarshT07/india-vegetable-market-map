@@ -477,21 +477,18 @@ const handler = async (request, response) => {
       return previous ? sendJson(response, 200, { ...previous, stale: true }) : sendJson(response, 404, { message: 'No previous refresh has been saved yet.' });
     }
     if (url.pathname === '/api/seasonal') {
-      try {
-        const force = url.searchParams.get('force') === '1';
-        const state = url.searchParams.get('state') || 'all';
-        const [calendar, live] = await Promise.all([
-          readJson(path.join(DATA_DIR, 'seasonal-crops.json')),
-          fetchOgdCurrentPrices(force),
-        ]);
-        const month = Number(new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', month: 'numeric' }).format(new Date()));
-        const season = calendar.seasons.find((item) => item.months.includes(month));
-        const cropPrices = buildCropPriceEntries(live.records, season?.crops || [], state);
-        const commercialCrops = buildCropPriceEntries(live.records, calendar.commercialCrops || [], state);
-        return sendJson(response, 200, { season, cropPrices, commercialCrops, state, source: 'Government OGD daily price feed generated from AGMARKNET', sourceUrl: 'https://data.gov.in/resource/current-daily-price-various-commodities-various-markets-mandi', fetchedAt: new Date(live.fetchedAt).toISOString(), reportDate: live.reportDate, calendarSource: calendar.source, calendarSourceUrl: calendar.sourceUrl, calendarNote: calendar.note });
-      } catch (error) {
-        return sendJson(response, 503, { message: 'The seasonal crop feed is temporarily unavailable.', detail: error.message || String(error) });
-      }
+      const force = url.searchParams.get('force') === '1';
+      const state = url.searchParams.get('state') || 'all';
+      const calendar = await readJson(path.join(DATA_DIR, 'seasonal-crops.json'));
+      let live = null;
+      let priceFeedError = '';
+      try { live = await fetchOgdCurrentPrices(force); }
+      catch (error) { priceFeedError = error.message || 'Daily OGD prices are temporarily unavailable.'; }
+      const month = Number(new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', month: 'numeric' }).format(new Date()));
+      const season = calendar.seasons.find((item) => item.months.includes(month));
+      const cropPrices = buildCropPriceEntries(live?.records || [], season?.crops || [], state);
+      const commercialCrops = buildCropPriceEntries(live?.records || [], calendar.commercialCrops || [], state);
+      return sendJson(response, 200, { season, cropPrices, commercialCrops, state, source: 'Government OGD daily price feed generated from AGMARKNET', sourceUrl: 'https://data.gov.in/resource/current-daily-price-various-commodities-various-markets-mandi', fetchedAt: live ? new Date(live.fetchedAt).toISOString() : null, reportDate: live?.reportDate || '', priceFeedUnavailable: Boolean(priceFeedError), priceFeedError, calendarSource: calendar.source, calendarSourceUrl: calendar.sourceUrl, calendarNote: calendar.note });
     }
     if (url.pathname === '/api/refresh') {
       const id = Number(url.searchParams.get('commodityId') || 65);

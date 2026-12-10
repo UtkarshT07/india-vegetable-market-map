@@ -454,12 +454,12 @@ function setActiveView(view) {
 
 function appendSeasonCards(target, items, stage) {
   target.replaceChildren();
-  if (!items.length) { const empty=document.createElement('div'); empty.className='season-empty'; empty.textContent='No matching official daily price rows in the selected state.'; target.append(empty); return; }
+  if (!items.length) { const empty=document.createElement('div'); empty.className='season-empty'; empty.textContent='No seasonal crops are configured for this period.'; target.append(empty); return; }
   for (const item of items) {
     const card=document.createElement('details'); card.className='season-card';
     const summary=document.createElement('summary');
     const name=document.createElement('span'); name.className='season-crop-name'; name.textContent=item.name;
-    const meta=document.createElement('span'); meta.className='season-crop-meta'; meta.textContent=item.marketCount ? `${item.marketCount} markets · ${dateLabel(item.reportDate)}` : 'No current rows';
+    const meta=document.createElement('span'); meta.className='season-crop-meta'; meta.textContent=item.marketCount ? `${item.marketCount} markets · ${dateLabel(item.reportDate)}` : (seasonalData?.priceFeedUnavailable ? 'Price feed offline' : 'No current rows');
     summary.append(name,meta); card.append(summary);
     const note=document.createElement('p'); note.textContent=item.context || `${stage} Season timing is national guidance; local windows vary.`; card.append(note);
     if (item.marketCount) {
@@ -476,9 +476,10 @@ async function loadSeasonalData(force=false) {
   const list=$('season-list'); $('season-title').textContent='Loading official market reports…';
   try {
     const response=await fetch('/api/seasonal?state='+encodeURIComponent($('state').value)+'&force='+(force?'1':'0'),{cache:'no-store'});
-    const data=await response.json(); if(!response.ok) throw new Error(data.detail||data.message||'Seasonal feed unavailable.');
+    const data=await response.json(); if(!response.ok) throw new Error(data.detail||data.message||'Seasonal calendar unavailable.');
     seasonalData=data; $('season-title').textContent=data.season.label+' · '+data.season.stage;
-    $('season-asof').textContent='Prices through '+dateLabel(data.reportDate);
+    $('season-asof').textContent=data.priceFeedUnavailable?'Calendar available · prices offline':'Prices through '+dateLabel(data.reportDate);
+    if(data.priceFeedUnavailable) notify('Season calendar loaded. Daily market prices could not be reached; retry Refresh data.', 'warn');
     appendSeasonCards(list,data.cropPrices,data.season.stage);
     appendSeasonCards($('commercial-crop-list'),data.commercialCrops,'Commercial crop context.');
   } catch(error) {
@@ -653,11 +654,44 @@ function populateFilters() {
     select.append(group);
   }
   const tomato = commodities.find((item) => item.name.toLowerCase() === 'tomato');
-  const options=$('commodity-options');
-  for (const commodity of commodities) { const option=document.createElement('option'); option.value=commodity.name; options.append(option); }
-  if (tomato) { select.value = String(tomato.id); $('commodity-search').value=tomato.name; }
+  if (tomato) { select.value = String(tomato.id); $('commodity-selected-label').textContent=tomato.name; }
+  renderCommodityOptions('');
   const states = [...new Set(directory.map((market) => market.state))].sort((a, b) => a.localeCompare(b));
   for (const state of states) { const option = document.createElement('option'); option.value = state; option.textContent = state; $('state').append(option); }
+}
+
+function renderCommodityOptions(query) {
+  const list=$('commodity-options'); list.replaceChildren();
+  const normalized=query.trim().toLowerCase();
+  const matches=commodities.filter((item)=>item.name.toLowerCase().includes(normalized));
+  if(!matches.length) { const empty=document.createElement('div'); empty.className='commodity-empty'; empty.textContent='No produce matches this search.'; list.append(empty); return; }
+  for(const item of matches) { const option=document.createElement('button'); option.type='button'; option.className='commodity-option'; option.role='option'; option.setAttribute('aria-selected',String(Number($('commodity').value)===Number(item.id))); option.textContent=item.name; option.addEventListener('click',()=>selectCommodity(item)); list.append(option); }
+}
+
+function positionCommodityPopover() {
+  const trigger=$('commodity-picker-toggle').getBoundingClientRect();
+  const popover=$('commodity-picker-popover');
+  const height=Math.min(360,window.innerHeight-24);
+  const top=trigger.bottom+5+height<=window.innerHeight-12?trigger.bottom+5:Math.max(12,trigger.top-height-5);
+  popover.style.left=Math.max(8,Math.min(trigger.left,window.innerWidth-trigger.width-8))+'px';
+  popover.style.width=Math.min(trigger.width,window.innerWidth-16)+'px';
+  popover.style.top=top+'px';
+  popover.style.maxHeight=height+'px';
+}
+
+function setCommodityPickerOpen(open) {
+  const popover=$('commodity-picker-popover');
+  popover.hidden=!open;
+  $('commodity-picker-toggle').setAttribute('aria-expanded',String(open));
+  document.querySelector('.commodity-picker').classList.toggle('commodity-picker-open',open);
+  if(open) { positionCommodityPopover(); $('commodity-search').value=''; renderCommodityOptions(''); $('commodity-search').focus(); }
+}
+
+function selectCommodity(item) {
+  const select=$('commodity'); const changed=Number(select.value)!==Number(item.id);
+  select.value=String(item.id); $('commodity-selected-label').textContent=item.name;
+  setCommodityPickerOpen(false);
+  if(changed) select.dispatchEvent(new Event('change',{bubbles:true}));
 }
 
 async function refreshData({ force = true } = {}) {
@@ -756,6 +790,7 @@ function monitorTrendUpdate(commodityId, startedAt) {
 }
 
 function wireControls() {
+  if ($('commodity-picker-popover').parentElement !== document.body) document.body.append($('commodity-picker-popover'));
   const mobilePanelQuery = window.matchMedia('(max-width: 980px)');
   setMobilePanelCollapsed(mobilePanelQuery.matches);
   mobilePanelQuery.addEventListener('change', (event) => setMobilePanelCollapsed(event.matches));
@@ -763,11 +798,19 @@ function wireControls() {
     setMobilePanelCollapsed(!document.body.classList.contains('panel-collapsed'));
   });
   $('refresh').addEventListener('click', async () => { await refreshData({ force: true }); if(activeView==='seasonal') await loadSeasonalData(true); });
-  $('commodity-search').addEventListener('change', () => {
-    const query=$('commodity-search').value.trim().toLowerCase();
-    const match=commodities.find((item)=>item.name.toLowerCase()===query);
-    if (match && Number($('commodity').value)!==Number(match.id)) { $('commodity').value=String(match.id); $('commodity').dispatchEvent(new Event('change',{bubbles:true})); }
+  $('commodity-picker-toggle').addEventListener('click',()=>setCommodityPickerOpen($('commodity-picker-popover').hidden));
+  $('commodity-search').addEventListener('input',()=>renderCommodityOptions($('commodity-search').value));
+  $('commodity-search').addEventListener('keydown',(event)=>{
+    const options=[...document.querySelectorAll('.commodity-option')];
+    if(event.key==='Escape') setCommodityPickerOpen(false);
+    else if(event.key==='Enter') { event.preventDefault(); const exact=commodities.find((item)=>item.name.toLowerCase()===$('commodity-search').value.trim().toLowerCase()); const first=exact||commodities.find((item)=>item.name.toLowerCase().includes($('commodity-search').value.trim().toLowerCase())); if(first) selectCommodity(first); }
+    else if(event.key==='ArrowDown') { event.preventDefault(); options[0]?.focus(); }
   });
+  $('commodity-picker-popover').addEventListener('click',(event)=>{ if(event.target.classList.contains('commodity-option')) return; });
+  document.addEventListener('pointerdown',(event)=>{ if(!$('commodity-picker-popover').hidden&&!event.target.closest('.commodity-picker')&&!event.target.closest('#commodity-picker-popover')) setCommodityPickerOpen(false); });
+  $('panel-content').addEventListener('scroll',()=>{if(!$('commodity-picker-popover').hidden)positionCommodityPopover();},{passive:true});
+  window.addEventListener('resize',()=>{if(!$('commodity-picker-popover').hidden)positionCommodityPopover();});
+  document.addEventListener('keydown',(event)=>{ if(event.key==='Escape'){ $('info-popover').hidden=true; closeDetails(); setCommodityPickerOpen(false); } });
   $('commodity').addEventListener('change', () => { selectedGapId = null; closeDetails(); refreshData({ force: false }); });
   $('state').addEventListener('change', () => { drawMarkets(); if(activeView==='seasonal') loadSeasonalData(); });
   $('market-search').addEventListener('input', drawMarkets);
