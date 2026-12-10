@@ -153,13 +153,22 @@ function aggregate(rows, trends, arrivals = [], arrivalHistory = [], latestDate 
 function makeMap() {
   map = new maplibregl.Map({
     container: 'map', style: 'https://tiles.openfreemap.org/styles/dark', center: [80.5, 22.7], zoom: 4.35,
-    minZoom: 3.15, maxZoom: 14, maxPitch: 0, dragRotate: false, pitchWithRotate: false, touchPitch: false,
+    minZoom: 3.15, maxZoom: 14, maxPitch: 0, dragRotate: true, pitchWithRotate: false, touchPitch: false,
     scrollZoom: true, dragPan: true, doubleClickZoom: true, keyboard: true,
     attributionControl: { compact: true },
   });
-  map.touchZoomRotate.disableRotation();
-  map.keyboard.disableRotation();
+  map.touchZoomRotate.enableRotation();
+  map.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: true, visualizePitch: false }), 'bottom-right');
   map.addControl(new maplibregl.ScaleControl({ unit: 'metric', maxWidth: 95 }), 'bottom-right');
+  map.getCanvasContainer().addEventListener('wheel', (event) => {
+    const pixelDeltas = event.deltaMode === WheelEvent.DOM_DELTA_PIXEL;
+    const trackpadPan = !event.ctrlKey && !event.metaKey
+      && (event.deltaX !== 0 || (pixelDeltas && Math.abs(event.deltaY) < 50));
+    if (!trackpadPan) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    map.panBy([event.deltaX, event.deltaY], { duration: 0 });
+  }, { capture: true, passive: false });
   map.on('load', () => {
     styleReady = true;
     map.addSource('market-data', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
@@ -880,7 +889,7 @@ function renderDetails(market) {
   const card = $('detail-card');
   card.hidden = false;
   document.body.classList.add('has-detail');
-  if (window.matchMedia('(max-width: 980px)').matches) setMobilePanelCollapsed(true);
+  if (window.matchMedia('(max-width: 980px)').matches) setPanelCollapsed(true);
   card.innerHTML = '<div class="detail-top"><div class="detail-tag"><span class="status-dot"></span>LATEST REPORTED MARKET</div><button class="close-detail" type="button" aria-label="Close details">×</button></div>'
     + '<h2 class="detail-market"></h2><p class="detail-location"></p>'
     + '<div class="detail-price"><div><span class="detail-label">REPRESENTATIVE MODAL PRICE</span><strong class="detail-price-value"></strong><span class="detail-crop"></span><span class="detail-unit">per kg · unweighted median of reported varieties</span></div><div class="detail-date"></div></div>'
@@ -966,19 +975,18 @@ function closeDetails() {
   drawMarkets();
 }
 
-function setMobilePanelCollapsed(collapsed) {
+function setPanelCollapsed(collapsed) {
   const isMobile = window.matchMedia('(max-width: 980px)').matches;
-  document.body.classList.toggle('panel-collapsed', isMobile && collapsed);
-  const toggle = $('mobile-panel-toggle');
-  toggle.setAttribute('aria-expanded', String(!isMobile || !collapsed));
-  toggle.querySelector('.mobile-panel-toggle-label').textContent =
+  document.body.classList.toggle('panel-collapsed', collapsed);
+  const mobileToggle = $('mobile-panel-toggle');
+  mobileToggle.setAttribute('aria-expanded', String(!collapsed));
+  mobileToggle.querySelector('.mobile-panel-toggle-label').textContent =
     isMobile && !collapsed ? 'Hide filters and markets' : 'Filters, signals & gaps';
-}
-
-function setPulseExpanded(expanded) {
-  const toggle = $('pulse-toggle');
-  toggle.setAttribute('aria-expanded', String(expanded));
-  document.body.classList.toggle('pulse-collapsed', !expanded);
+  const desktopToggle = $('sidebar-toggle');
+  desktopToggle.setAttribute('aria-expanded', String(!collapsed));
+  desktopToggle.setAttribute('aria-label', collapsed ? 'Show market sidebar' : 'Hide market sidebar');
+  $('sidebar-toggle-label').textContent = collapsed ? 'Show sidebar' : 'Hide sidebar';
+  desktopToggle.querySelector('.sidebar-toggle-icon').textContent = collapsed ? '▸' : '◂';
 }
 
 function populateFilters() {
@@ -1137,13 +1145,13 @@ function monitorTrendUpdate(commodityId, startedAt) {
 function wireControls() {
   if ($('commodity-picker-popover').parentElement !== document.body) document.body.append($('commodity-picker-popover'));
   const mobilePanelQuery = window.matchMedia('(max-width: 980px)');
-  setMobilePanelCollapsed(mobilePanelQuery.matches);
-  mobilePanelQuery.addEventListener('change', (event) => setMobilePanelCollapsed(event.matches));
+  setPanelCollapsed(mobilePanelQuery.matches);
+  mobilePanelQuery.addEventListener('change', (event) => setPanelCollapsed(event.matches));
   $('mobile-panel-toggle').addEventListener('click', () => {
-    setMobilePanelCollapsed(!document.body.classList.contains('panel-collapsed'));
+    setPanelCollapsed(!document.body.classList.contains('panel-collapsed'));
   });
-  $('pulse-toggle').addEventListener('click', () => {
-    setPulseExpanded($('pulse-toggle').getAttribute('aria-expanded') !== 'true');
+  $('sidebar-toggle').addEventListener('click', () => {
+    setPanelCollapsed(!document.body.classList.contains('panel-collapsed'));
   });
   $('refresh').addEventListener('click', async () => { await refreshData({ force: true }); if(activeView==='seasonal') await loadSeasonalData(true); });
   $('commodity-picker-toggle').addEventListener('click',()=>setCommodityPickerOpen($('commodity-picker-popover').hidden));
@@ -1168,18 +1176,6 @@ function wireControls() {
   $('state').addEventListener('change', () => { drawMarkets(); if(activeView==='seasonal') loadSeasonalData(); });
   $('market-search').addEventListener('input', drawMarkets);
   $('reset-map').addEventListener('click', () => { selectedGapId = null; map?.easeTo({ center: [80.5, 22.7], zoom: 4.35, duration: 600 }); closeDetails(); });
-  const pan = (east, north) => {
-    if (!map) return;
-    const canvas = map.getCanvas();
-    const distance = Math.max(90, Math.min(220, Math.round(Math.min(canvas.clientWidth, canvas.clientHeight) * 0.2)));
-    map.panBy([-east * distance, north * distance], { duration: 300 });
-  };
-  $('pan-north').addEventListener('click', () => pan(0, 1));
-  $('pan-south').addEventListener('click', () => pan(0, -1));
-  $('pan-west').addEventListener('click', () => pan(-1, 0));
-  $('pan-east').addEventListener('click', () => pan(1, 0));
-  $('zoom-in').addEventListener('click', () => map?.zoomIn({ duration: 240 }));
-  $('zoom-out').addEventListener('click', () => map?.zoomOut({ duration: 240 }));
   $('signals-tab').addEventListener('click', () => setActiveView('signals'));
   $('gaps-tab').addEventListener('click', () => setActiveView('gaps'));
   $('manual-tab').addEventListener('click', () => setActiveView('manual'));
