@@ -984,9 +984,10 @@ function setPanelCollapsed(collapsed) {
     isMobile && !collapsed ? 'Hide filters and markets' : 'Filters, signals & gaps';
   const desktopToggle = $('sidebar-toggle');
   desktopToggle.setAttribute('aria-expanded', String(!collapsed));
-  desktopToggle.setAttribute('aria-label', collapsed ? 'Show market sidebar' : 'Hide market sidebar');
-  $('sidebar-toggle-label').textContent = collapsed ? 'Show sidebar' : 'Hide sidebar';
-  desktopToggle.querySelector('.sidebar-toggle-icon').textContent = collapsed ? '▸' : '◂';
+  desktopToggle.setAttribute('aria-label', collapsed ? 'Expand market sidebar' : 'Collapse market sidebar');
+  desktopToggle.title = collapsed ? 'Expand market sidebar' : 'Collapse market sidebar';
+  $('sidebar-toggle-label').textContent = collapsed ? 'Expand market sidebar' : 'Collapse market sidebar';
+  desktopToggle.querySelector('.sidebar-toggle-icon').textContent = collapsed ? '›' : '‹';
 }
 
 function populateFilters() {

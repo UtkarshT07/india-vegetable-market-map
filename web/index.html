@@ -7,12 +7,11 @@
   <meta name="description" content="Explore official daily fruit and vegetable mandi prices and arrivals across India, with evidence gaps shown clearly." />
   <title>Mandi Signal — India fresh produce markets</title>
   <link href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css" rel="stylesheet" />
-  <link href="/src/style.css?v=20261210l" rel="stylesheet" />
+  <link href="/src/style.css?v=20261210m" rel="stylesheet" />
 </head>
 <body>
   <div id="map" aria-label="Interactive map. Drag or two-finger trackpad scroll to pan; pinch to zoom and rotate."></div>
   <header class="topbar">
-    <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-controls="filter-panel" aria-expanded="true" aria-label="Hide market sidebar"><span class="sidebar-toggle-icon" aria-hidden="true">◂</span><span id="sidebar-toggle-label" class="sidebar-toggle-label">Hide sidebar</span></button>
     <a class="brand" href="#" aria-label="Mandi Signal home">
       <span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.8 4.3c-5.4-.3-9.2 1.1-11.1 4-1.2 1.8-.9 4 .5 5.4 1.4 1.3 3.5 1.5 5.2.3 2.9-2 4.7-5.4 5.4-9.7ZM4.2 20c2.7-5.9 6.2-9.2 11.2-12"/></svg></span>
       <span><strong>Mandi Signal</strong><small>India fresh produce markets</small></span>
@@ -109,10 +108,12 @@
     </div>
   </aside>
 
+  <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-controls="filter-panel" aria-expanded="true" aria-label="Collapse market sidebar" title="Collapse market sidebar"><span class="sidebar-toggle-icon" aria-hidden="true">‹</span><span id="sidebar-toggle-label" class="visually-hidden">Collapse market sidebar</span></button>
+
   <section id="detail-card" class="detail-card" hidden aria-live="polite"></section>
   <div class="map-legend"><span class="eyebrow">14-DAY MARKET SIGNAL</span><div><i class="swatch surplus"></i>Surplus</div><div><i class="swatch tight"></i>Tight</div><div><i class="swatch demand"></i>Demand proxy</div><div><i class="swatch mixed"></i>Mixed</div><div><i class="swatch unknown"></i>Evidence needed</div></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div id="info-popover" class="info-popover" hidden><button class="popover-close" type="button" aria-label="Close">×</button><strong>How to read these signals</strong><p>The app compares the latest reported arrival and arrival-weighted modal price with the same market and crop's previous 14 calendar days. A baseline needs at least 4 earlier arrival reports spanning 7 days. Surplus and tight-supply signals require arrival and price movement to agree.</p><p><b>Market gaps</b> match same-crop, same-date source markets with a surplus signal to nearby higher-price markets with tight-supply or demand-pressure evidence. Each card shows the cross-market price edge and both markets' local arrival/price movements.</p><p><b>Demand · proxy</b> means weighted price rose at least 6% while arrivals were no more than 15% below the recent median. It does not measure buyer orders or traded volume. Arrival totals are not confirmed shippable stock; price edges exclude freight, fees, spoilage and handling. The Seasonal crops view is a watchlist, not a claim of surplus or confirmed demand.</p></div>
-  <script type="module" src="/src/main.js?v=20261210o"></script>
+  <script type="module" src="/src/main.js?v=20261210p"></script>
 </body>
 </html>
