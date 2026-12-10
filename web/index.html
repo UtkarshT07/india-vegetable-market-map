@@ -7,7 +7,7 @@
   <meta name="description" content="Explore official daily fruit and vegetable mandi prices and arrivals across India, with evidence gaps shown clearly." />
   <title>Mandi Signal — India fresh produce markets</title>
   <link href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css" rel="stylesheet" />
-  <link href="/src/style.css?v=20261210h" rel="stylesheet" />
+  <link href="/src/style.css?v=20261210i" rel="stylesheet" />
 </head>
 <body>
   <div id="map" aria-label="Interactive map of featured fruit and vegetable markets in India"></div>
@@ -42,12 +42,14 @@
       <button id="reset-map" class="icon-reset" type="button" title="Fit India view" aria-label="Fit India view">⌖</button>
     </div>
     <div class="section-rule"></div>
-    <div class="section-head"><div><span class="eyebrow">MARKET INTELLIGENCE</span><p class="subheading">Signals and nearby price gaps</p></div><button class="info-button" id="signal-info" type="button" aria-label="How to read this signal">i</button></div>
+    <div class="section-head"><div><span class="eyebrow">MARKET INTELLIGENCE</span><p class="subheading">Signals, gaps &amp; manual routes</p></div><button class="info-button" id="signal-info" type="button" aria-label="How to read this signal">i</button></div>
     <div class="view-tabs" role="tablist" aria-label="Market views">
-      <button id="signals-tab" class="view-tab active" type="button" role="tab" aria-selected="true" aria-controls="signal-view">Market signals</button>
+      <button id="signals-tab" class="view-tab active" type="button" role="tab" aria-selected="true" aria-controls="signal-view">Signals</button>
       <button id="gaps-tab" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="gap-view">Market gaps <span id="gap-tab-count" class="tab-count">0</span></button>
-      <button id="season-tab" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="season-view">Seasonal crops</button>
+      <button id="manual-tab" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="manual-view">Manual</button>
+      <button id="season-tab" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="season-view">Season</button>
     </div>
+    <div id="logistics-cost-control" class="logistics-cost-control" hidden><label for="transport-cost">Optional transport cost · ₹/tonne</label><input id="transport-cost" type="number" min="0" step="any" placeholder="Enter a quote" inputmode="decimal" /></div>
     <div id="signal-view" class="tab-view" role="tabpanel" aria-labelledby="signals-tab">
     <div class="signal-filters" id="signal-filters">
       <button data-signal="all" class="signal-chip active" type="button">All <span class="chip-count">0</span></button>
@@ -81,7 +83,19 @@
         <option value="100000">India-wide</option>
       </select><span>⌄</span></div>
       <div id="gap-list" class="gap-list" aria-live="polite"><div class="empty-state">Waiting for the latest crop report.</div></div>
-      <p class="gap-caveat">Price edge and pressure evidence are separate. Demand is a proxy, not measured trade; arrivals are total mandi inflow, not confirmed transferable stock. Price gaps exclude freight, fees, spoilage and handling.</p>
+      <p class="gap-caveat">Gross price edge is before costs; the optional field adjusts it by your entered transport quote. Demand is a proxy, not measured trade; mandi arrivals are not confirmed transferable stock.</p>
+    </div>
+    <div id="manual-view" class="tab-view manual-view" role="tabpanel" aria-labelledby="manual-tab" hidden>
+      <div class="gap-title-row"><div><span class="eyebrow">MANUAL MARKET COMPARISON</span><p class="gap-subheading">Connect two regions for the selected crop</p></div><span id="manual-report-date" class="count-pill">—</span></div>
+      <p class="gap-intro">Choose a source region and mandi, then a destination. The report uses the selected crop’s latest matching market report.</p>
+      <div class="manual-route-grid">
+        <label class="manual-field">Source state<select id="manual-origin-state"></select></label>
+        <label class="manual-field">Source mandi<select id="manual-origin-market"></select></label>
+        <label class="manual-field">Destination state<select id="manual-destination-state"></select></label>
+        <label class="manual-field">Destination mandi<select id="manual-destination-market"></select></label>
+      </div>
+      <button id="manual-compare" class="manual-compare-button" type="button">Compare these regions</button>
+      <div id="manual-result" class="manual-result" aria-live="polite"><div class="empty-state">Choose two regions and mandis to compare their reported prices and route.</div></div>
     </div>
     <div id="season-view" class="tab-view season-view" role="tabpanel" aria-labelledby="season-tab" hidden>
       <div class="season-heading"><div><span class="eyebrow">INDIA CROP WATCHLIST</span><p class="subheading" id="season-title">Checking the current crop season…</p></div><span id="season-asof" class="count-pill">—</span></div>
@@ -101,6 +115,6 @@
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div id="info-popover" class="info-popover" hidden><button class="popover-close" type="button" aria-label="Close">×</button><strong>How to read these signals</strong><p>The app compares the latest reported arrival and arrival-weighted modal price with the same market and crop's previous 14 calendar days. A baseline needs at least 4 earlier arrival reports spanning 7 days. Surplus and tight-supply signals require arrival and price movement to agree.</p><p><b>Market gaps</b> match same-crop, same-date source markets with a surplus signal to nearby higher-price markets with tight-supply or demand-pressure evidence. Each card shows the cross-market price edge and both markets' local arrival/price movements.</p><p><b>Demand · proxy</b> means weighted price rose at least 6% while arrivals were no more than 15% below the recent median. It does not measure buyer orders or traded volume. Arrival totals are not confirmed shippable stock; price edges exclude freight, fees, spoilage and handling. The Seasonal crops view is a watchlist, not a claim of surplus or confirmed demand.</p></div>
-  <script type="module" src="/src/main.js?v=20261210k"></script>
+  <script type="module" src="/src/main.js?v=20261210l"></script>
 </body>
 </html>

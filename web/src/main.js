@@ -28,6 +28,7 @@ let commodities = [];
 let snapshot = null;
 let markets = [];
 let selectedMarket = null;
+let hoveredMarketId = null;
 let signalFilter = 'all';
 let sortMode = 0;
 let refreshBusy = false;
@@ -36,6 +37,7 @@ let toastTimer = null;
 let activeView = 'signals';
 let gapPairs = [];
 let selectedGapId = null;
+let manualPair = null;
 const roadRouteCache = new Map();
 const roadRouteQueue = [];
 let roadRouteObserver = null;
@@ -175,6 +177,10 @@ function makeMap() {
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 13, 7, 24, 11, 35],
       'circle-color': signalColor, 'circle-opacity': ['case', ['get', 'dimmed'], 0.07, 0.36], 'circle-blur': 0.62,
     } });
+    map.addLayer({ id: 'market-hover-halo', type: 'circle', source: 'market-data', paint: {
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 17, 7, 27, 11, 38],
+      'circle-color': '#fff0b7', 'circle-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.62, 0], 'circle-blur': 0.54,
+    } });
     map.addLayer({ id: 'gap-market-glow', type: 'circle', source: 'market-data', filter: ['!=', ['get', 'gapRole'], 'none'], paint: {
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 20, 7, 32, 11, 44],
       'circle-color': signalColor, 'circle-opacity': 0.58, 'circle-blur': 0.48,
@@ -186,8 +192,8 @@ function makeMap() {
     map.addLayer({ id: 'market-dots', type: 'circle', source: 'market-data', paint: {
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 3.5, 7, 5.5, 11, 8],
       'circle-color': signalColor,
-      'circle-stroke-color': ['match', ['get', 'gapRole'], 'origin', '#f1cc78', 'destination', '#f1cc78', '#f5f2e8'],
-      'circle-stroke-width': ['case', ['!=', ['get', 'gapRole'], 'none'], 2.5, ['case', ['get', 'selected'], 2, 1]],
+      'circle-stroke-color': ['case', ['boolean', ['feature-state', 'hover'], false], '#fff0b7', ['match', ['get', 'gapRole'], 'origin', '#f1cc78', 'destination', '#f1cc78', '#f5f2e8']],
+      'circle-stroke-width': ['case', ['boolean', ['feature-state', 'hover'], false], 3.5, ['case', ['!=', ['get', 'gapRole'], 'none'], 2.5, ['case', ['get', 'selected'], 2, 1]]],
       'circle-opacity': ['case', ['get', 'dimmed'], 0.18, 0.98],
     } });
     const labelLayout = {
@@ -202,12 +208,19 @@ function makeMap() {
       filter: ['==', ['get', 'selected'], true], layout: { ...labelLayout, 'text-allow-overlap': true }, paint: {
         'text-color': '#f4f0e6', 'text-halo-color': 'rgba(8,13,14,.94)', 'text-halo-width': 1.4,
       } });
+    map.addLayer({ id: 'market-hover-label', type: 'symbol', source: 'market-data', minzoom: 3, layout: {
+      ...labelLayout, 'text-size': 11, 'text-allow-overlap': true,
+    }, paint: { 'text-color': '#fff0b7', 'text-halo-color': 'rgba(8,13,14,.98)', 'text-halo-width': 2, 'text-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 1, 0] } });
     map.on('click', 'market-hit-target', (event) => {
       const feature = event.features?.[0];
       if (feature) selectMarket(Number(feature.properties.marketId), true);
     });
-    map.on('mouseenter', 'market-hit-target', () => { map.getCanvas().style.cursor = 'pointer'; });
-    map.on('mouseleave', 'market-hit-target', () => { map.getCanvas().style.cursor = ''; });
+    map.on('mousemove', 'market-hit-target', (event) => {
+      map.getCanvas().style.cursor = 'pointer';
+      const feature = event.features?.[0];
+      if (feature) setHoveredMarket(Number(feature.id ?? feature.properties.marketId));
+    });
+    map.on('mouseleave', 'market-hit-target', () => { map.getCanvas().style.cursor = ''; setHoveredMarket(null); });
     drawMarkets();
   });
   window.addEventListener('resize', () => map?.resize());
@@ -216,11 +229,13 @@ function makeMap() {
 function renderMapMarkers(items) {
   const source = map?.getSource('market-data');
   if (!source) return;
-  const selectedGap = gapPairs.find((pair) => pair.id === selectedGapId);
+  if (hoveredMarketId !== null && !items.some((market) => Number(market.id) === hoveredMarketId)) setHoveredMarket(null);
+  const selectedGap = activeView === 'manual' ? manualPair : gapPairs.find((pair) => pair.id === selectedGapId);
   source.setData({
     type: 'FeatureCollection',
     features: items.filter((market) => Number.isFinite(Number(market.longitude)) && Number.isFinite(Number(market.latitude))).map((market) => ({
       type: 'Feature',
+      id: Number(market.id),
       properties: {
         marketId: Number(market.id), name: market.market, assessment: market.assessment,
         selected: selectedMarket?.id === Number(market.id),
@@ -230,6 +245,20 @@ function renderMapMarkers(items) {
       geometry: { type: 'Point', coordinates: [Number(market.longitude), Number(market.latitude)] },
     })),
   });
+  if (hoveredMarketId !== null) {
+    try { map.setFeatureState({ source: 'market-data', id: hoveredMarketId }, { hover: true }); } catch { /* The source may still be loading. */ }
+  }
+}
+
+function setHoveredMarket(id) {
+  if (hoveredMarketId === id) return;
+  if (hoveredMarketId !== null && map?.getSource('market-data')) {
+    try { map.setFeatureState({ source: 'market-data', id: hoveredMarketId }, { hover: false }); } catch { /* A filtered feature may no longer exist. */ }
+  }
+  hoveredMarketId = id;
+  if (id !== null && map?.getSource('market-data')) {
+    try { map.setFeatureState({ source: 'market-data', id }, { hover: true }); } catch { /* The source may still be loading. */ }
+  }
 }
 
 function filteredMarkets() {
@@ -241,8 +270,10 @@ function filteredMarkets() {
 
 function drawMarkets() {
   const visible = filteredMarkets();
-  if (activeView === 'gaps') {
+  populateManualControls();
+  if (activeView === 'gaps' || activeView === 'manual') {
     renderGapPairs();
+    if (activeView === 'manual') renderManualComparison();
     if (styleReady) {
       renderMapMarkers(markets);
       renderGapRoute();
@@ -312,7 +343,8 @@ async function processRoadRouteQueue() {
     const response = await fetch(url, { cache: 'force-cache', signal: AbortSignal.timeout(15000) });
     const body = await response.json();
     const route = body.code === 'Ok' && body.routes?.[0];
-    if (!response.ok || !route || !Array.isArray(route.geometry?.coordinates)) throw new Error('Road route is unavailable.');
+    if (!response.ok || !route || !Array.isArray(route.geometry?.coordinates) || route.geometry.coordinates.length < 2
+      || !Number.isFinite(Number(route.distance)) || !Number.isFinite(Number(route.duration))) throw new Error('Road route is unavailable.');
     roadRouteCache.set(key, {
       distanceKm: Number((route.distance / 1000).toFixed(1)),
       durationSeconds: Number(route.duration),
@@ -323,8 +355,12 @@ async function processRoadRouteQueue() {
   } finally {
     roadRouteRequestActive = false;
     renderGapPairs();
+    if (manualPair && routeKey(manualPair.origin, manualPair.destination) === key) {
+      manualPair.route = roadRouteCache.get(key);
+      renderManualComparison();
+    }
     if (styleReady) renderGapRoute();
-    const selected = gapPairs.find((item) => item.id === selectedGapId);
+    const selected = activeView === 'manual' ? manualPair : gapPairs.find((item) => item.id === selectedGapId);
     if (selected?.route?.coordinates && map) fitGapRoute(selected);
     processRoadRouteQueue();
   }
@@ -383,7 +419,12 @@ function gapNode(tagName, className, value) {
 
 function gapArrivalLabel(market) {
   const arrival = market.arrival;
-  return Number(arrival.arrivalQuantity).toLocaleString('en-IN', { maximumFractionDigits: 2 }) + ' ' + (arrival.arrivalUnit || 'reported');
+  const current = Number(arrival.arrivalQuantity).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+  const unit = arrival.arrivalUnit || 'reported';
+  const baseline = market.arrivalBaselineQuantity;
+  return baseline === null || baseline === undefined
+    ? `${current} ${unit} · ${percentLabel(market.arrivalChangePct)} vs median`
+    : `${current} ${unit} · ${percentLabel(market.arrivalChangePct)} vs ${Number(baseline).toLocaleString('en-IN', { maximumFractionDigits: 2 })} ${unit} median`;
 }
 
 function renderGapPairs() {
@@ -436,20 +477,28 @@ function renderGapPairs() {
     originBox.append(gapNode('span', 'gap-role origin', 'SOURCE · SURPLUS'));
     originBox.append(gapNode('strong', 'gap-market-name', pair.origin.market));
     originBox.append(gapNode('span', 'gap-market-place', [pair.origin.district, pair.origin.state].filter(Boolean).join(', ')));
-    originBox.append(gapNode('span', 'gap-market-place', 'Arrival ' + gapArrivalLabel(pair.origin)));
+    originBox.append(gapNode('span', 'gap-market-arrival', 'Arrival ' + gapArrivalLabel(pair.origin)));
     const arrow = gapNode('span', 'gap-arrow', '→');
     const destinationBox = document.createElement('div'); destinationBox.className = 'gap-market';
     destinationBox.append(gapNode('span', 'gap-role destination', 'DESTINATION · ' + SIGNAL_SHORT_LABELS[pair.destination.assessment].toUpperCase()));
     destinationBox.append(gapNode('strong', 'gap-market-name', pair.destination.market));
     destinationBox.append(gapNode('span', 'gap-market-place', [pair.destination.district, pair.destination.state].filter(Boolean).join(', ')));
-    destinationBox.append(gapNode('span', 'gap-market-place', 'Arrival ' + gapArrivalLabel(pair.destination)));
+    destinationBox.append(gapNode('span', 'gap-market-arrival', 'Arrival ' + gapArrivalLabel(pair.destination)));
     points.append(originBox, arrow, destinationBox);
 
     const evidence = document.createElement('div'); evidence.className = 'gap-evidence-grid';
     const spread = document.createElement('div'); spread.className = 'gap-evidence';
     spread.append(gapNode('span', '', 'CROSS-MARKET PRICE EDGE'));
     spread.append(gapNode('strong', '', '+' + money(pair.priceGapPerKg) + '/kg'));
-    spread.append(gapNode('small', '', '≈ ₹' + Math.round(pair.priceGapPerTonne).toLocaleString('en-IN') + '/tonne before costs'));
+    spread.append(gapNode('small', '', 'Gross edge ' + money(pair.priceGapPerTonne) + '/tonne before costs'));
+    const enteredTransportCost = $('transport-cost').value.trim() === '' ? null : Number($('transport-cost').value);
+    if (Number.isFinite(enteredTransportCost) && enteredTransportCost >= 0) {
+      const netEdge = pair.priceGapPerTonne - enteredTransportCost;
+      spread.append(gapNode('small', '', 'Estimated after entered cost: ' + (netEdge >= 0 ? '+' : '−') + money(Math.abs(netEdge)) + '/tonne'));
+    }
+    if (pair.route?.distanceKm > 0) {
+      spread.append(gapNode('small', '', 'Break-even per road km: ' + money(pair.priceGapPerTonne / pair.route.distanceKm) + '/tonne'));
+    }
     const pressure = document.createElement('div'); pressure.className = 'gap-evidence pressure';
     pressure.append(gapNode('span', '', 'SUPPLY / DEMAND PRESSURE FIT'));
     pressure.append(gapNode('strong', '', 'Surplus → ' + SIGNAL_SHORT_LABELS[pair.destination.assessment]));
@@ -472,10 +521,182 @@ function renderGapPairs() {
   for (const card of list.querySelectorAll('.gap-pair')) roadRouteObserver.observe(card);
 }
 
+function manualMarketHasReport(market) {
+  const price = Number(market.arrival?.weightedModalPricePerKg);
+  return Boolean(market.arrival)
+    && isoDate(market.arrival.arrivalDate) === isoDate(snapshot?.latestDate)
+    && Number.isFinite(price) && price > 0
+    && market.longitude !== null && market.longitude !== undefined
+    && market.latitude !== null && market.latitude !== undefined
+    && Number.isFinite(Number(market.longitude)) && Number.isFinite(Number(market.latitude));
+}
+
+function replaceOptions(select, options, selectedValue, emptyLabel) {
+  select.replaceChildren();
+  if (!options.length) {
+    const option = document.createElement('option'); option.value = ''; option.textContent = emptyLabel; select.append(option); select.disabled = true; return '';
+  }
+  select.disabled = false;
+  for (const item of options) {
+    const option = document.createElement('option'); option.value = String(item.value); option.textContent = item.label; select.append(option);
+  }
+  select.value = options.some((item) => String(item.value) === String(selectedValue)) ? String(selectedValue) : String(options[0].value);
+  return select.value;
+}
+
+function manualMarketOptions(state, role) {
+  return markets.filter((market) => market.state === state && manualMarketHasReport(market)).sort((a, b) => {
+    const sourceBias = role === 'source' ? Number(b.assessment === 'surplus') - Number(a.assessment === 'surplus') : 0;
+    const destinationBias = role === 'destination'
+      ? Number(['demand', 'tight'].includes(b.assessment)) - Number(['demand', 'tight'].includes(a.assessment)) : 0;
+    return sourceBias || destinationBias
+      || (role === 'source' ? 1 : -1) * (Number(a.arrival.weightedModalPricePerKg) - Number(b.arrival.weightedModalPricePerKg))
+      || a.market.localeCompare(b.market);
+  });
+}
+
+function populateManualControls() {
+  const originState = $('manual-origin-state');
+  if (!originState) return;
+  const originStatePrevious = originState.value;
+  const destinationState = $('manual-destination-state');
+  const destinationStatePrevious = destinationState.value;
+  const originMarketPrevious = $('manual-origin-market').value;
+  const destinationMarketPrevious = $('manual-destination-market').value;
+  const reportMarkets = markets.filter(manualMarketHasReport);
+  const states = [...new Set(reportMarkets.map((market) => market.state).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const defaultSource = reportMarkets.find((market) => market.assessment === 'surplus')?.state || states[0];
+  const defaultDestination = reportMarkets.find((market) => ['demand', 'tight'].includes(market.assessment) && market.state !== defaultSource)?.state
+    || states.find((state) => state !== defaultSource) || defaultSource;
+  const stateOptions = states.map((state) => ({ value: state, label: state }));
+  const sourceState = replaceOptions(originState, stateOptions, originStatePrevious || defaultSource, 'No report data for this crop');
+  const destinationStateValue = replaceOptions(destinationState, stateOptions, destinationStatePrevious || defaultDestination, 'No report data for this crop');
+  const sourceMarkets = manualMarketOptions(sourceState, 'source');
+  const destinationMarkets = manualMarketOptions(destinationStateValue, 'destination');
+  replaceOptions($('manual-origin-market'), sourceMarkets.map((market) => ({
+    value: market.id, label: [market.market, market.district].filter(Boolean).join(' · '),
+  })), originMarketPrevious, 'No mandi reports in this state');
+  replaceOptions($('manual-destination-market'), destinationMarkets.map((market) => ({
+    value: market.id, label: [market.market, market.district].filter(Boolean).join(' · '),
+  })), destinationMarketPrevious, 'No mandi reports in this state');
+}
+
+function manualInsightLine(label, value) {
+  const row = document.createElement('div');
+  row.append(gapNode('span', '', label), gapNode('strong', '', value));
+  return row;
+}
+
+function arrivalVsBaselineLabel(market) {
+  const current = market.arrival?.arrivalQuantity;
+  if (current === null || current === undefined || !Number.isFinite(Number(current))) return 'Arrival unreported';
+  const baseline = market.arrivalBaselineQuantity;
+  const medianLabel = baseline === null || baseline === undefined
+    ? '14-day median unavailable'
+    : Number(baseline).toLocaleString('en-IN', { maximumFractionDigits: 2 }) + ' ' + (market.arrival.arrivalUnit || '');
+  return `${Number(current).toLocaleString('en-IN', { maximumFractionDigits: 2 })} ${market.arrival.arrivalUnit || ''} vs ${medianLabel} · ${percentLabel(market.arrivalChangePct)}`;
+}
+
+function renderManualComparison() {
+  const result = $('manual-result');
+  if (!result) return;
+  $('manual-report-date').textContent = snapshot?.latestDate ? dateLabel(snapshot.latestDate) : 'No report';
+  result.replaceChildren();
+  if (!manualPair) {
+    const empty = document.createElement('div'); empty.className = 'empty-state';
+    empty.textContent = 'Choose two regions and mandis to compare their reported prices and route.'; result.append(empty); return;
+  }
+  const origin = markets.find((market) => market.id === Number(manualPair.origin.id));
+  const destination = markets.find((market) => market.id === Number(manualPair.destination.id));
+  if (!origin || !destination) {
+    manualPair = null;
+    const empty = document.createElement('div'); empty.className = 'empty-state';
+    empty.textContent = 'One or both selected mandis are missing from the current crop report. Choose the pair again.'; result.append(empty); return;
+  }
+  manualPair = { ...manualPair, origin, destination, route: roadRouteCache.get(routeKey(origin, destination)) || null };
+  const pair = manualPair;
+  const sourcePrice = Number(pair.origin.arrival?.weightedModalPricePerKg);
+  const destinationPrice = Number(pair.destination.arrival?.weightedModalPricePerKg);
+  if (!Number.isFinite(sourcePrice) || !Number.isFinite(destinationPrice)) {
+    const empty = document.createElement('div'); empty.className = 'empty-state'; empty.textContent = 'One or both selected mandis have no matching weighted price in the latest report.'; result.append(empty); return;
+  }
+  const priceGapPerKg = destinationPrice - sourcePrice;
+  const priceGapPerTonne = priceGapPerKg * 1000;
+  const route = roadRouteCache.get(routeKey(pair.origin, pair.destination)) || pair.route;
+  const card = document.createElement('div'); card.className = 'manual-result-card';
+  const routeSummary = document.createElement('div'); routeSummary.className = 'manual-result-route';
+  routeSummary.append(gapNode('strong', '', route?.distanceKm !== undefined
+    ? `${route.distanceKm.toLocaleString('en-IN')} km road · ${formatTravelTime(route.durationSeconds)}`
+    : route?.error ? 'Road route unavailable' : 'Calculating road route…'));
+  routeSummary.append(gapNode('span', '', snapshot?.commodity?.name || 'Selected crop'));
+  const points = document.createElement('div'); points.className = 'manual-result-points';
+  const source = document.createElement('div'); source.className = 'manual-result-market';
+  source.append(gapNode('strong', '', pair.origin.market));
+  source.append(gapNode('span', '', [pair.origin.district, pair.origin.state].filter(Boolean).join(', ')));
+  source.append(gapNode('span', '', '₹' + sourcePrice.toFixed(2) + '/kg · ' + SIGNAL_SHORT_LABELS[pair.origin.assessment]));
+  const arrow = gapNode('span', 'gap-arrow', '→');
+  const dest = document.createElement('div'); dest.className = 'manual-result-market';
+  dest.append(gapNode('strong', '', pair.destination.market));
+  dest.append(gapNode('span', '', [pair.destination.district, pair.destination.state].filter(Boolean).join(', ')));
+  dest.append(gapNode('span', '', '₹' + destinationPrice.toFixed(2) + '/kg · ' + SIGNAL_SHORT_LABELS[pair.destination.assessment]));
+  points.append(source, arrow, dest);
+  const insights = document.createElement('div'); insights.className = 'manual-result-insights';
+  insights.append(manualInsightLine('Destination price edge', `${priceGapPerKg >= 0 ? '+' : '−'}${money(Math.abs(priceGapPerKg))}/kg · ${priceGapPerTonne >= 0 ? '+' : '−'}${money(Math.abs(priceGapPerTonne))}/tonne`));
+  const enteredCost = $('transport-cost').value.trim() === '' ? null : Number($('transport-cost').value);
+  if (Number.isFinite(enteredCost) && enteredCost >= 0) {
+    const net = priceGapPerTonne - enteredCost;
+    insights.append(manualInsightLine('After entered transport cost', `${net >= 0 ? '+' : '−'}${money(Math.abs(net))}/tonne`));
+  }
+  if (route?.distanceKm > 0) {
+    insights.append(manualInsightLine('Break-even allowance', `${money(priceGapPerTonne)}/tonne · ${money(priceGapPerTonne / route.distanceKm)}/tonne per road km`));
+  }
+  insights.append(manualInsightLine('Source arrivals vs 14-day median', arrivalVsBaselineLabel(pair.origin)));
+  insights.append(manualInsightLine('Destination arrivals vs 14-day median', arrivalVsBaselineLabel(pair.destination)));
+  insights.append(manualInsightLine('Price movement vs 14-day median', `Source ${percentLabel(pair.origin.priceChangePct)} · Destination ${percentLabel(pair.destination.priceChangePct)}`));
+  card.append(routeSummary, points, insights); result.append(card);
+}
+
+function runManualComparison() {
+  const origin = markets.find((market) => market.id === Number($('manual-origin-market').value));
+  const destination = markets.find((market) => market.id === Number($('manual-destination-market').value));
+  if (!origin || !destination) {
+    manualPair = null; renderManualComparison();
+    if (styleReady) { renderMapMarkers(markets); renderGapRoute(); }
+    notify('Choose source and destination mandis with reported prices.', 'warn'); return;
+  }
+  if (origin.id === destination.id) {
+    manualPair = null; renderManualComparison();
+    if (styleReady) { renderMapMarkers(markets); renderGapRoute(); }
+    notify('Choose two different mandis to compare.', 'warn'); return;
+  }
+  manualPair = { id: 'manual:' + routeKey(origin, destination), origin, destination, route: roadRouteCache.get(routeKey(origin, destination)) || null };
+  renderManualComparison();
+  if (manualPair.route?.error) roadRouteCache.delete(routeKey(origin, destination));
+  if (!manualPair.route || manualPair.route.error) enqueueRoadRoute(manualPair);
+  if (styleReady) { renderMapMarkers(markets); renderGapRoute(); }
+  if (manualPair.route?.coordinates) fitGapRoute(manualPair);
+  else fitMarketPair(origin, destination);
+}
+
+function fitMarketPair(origin, destination) {
+  if (!map) return;
+  const bounds = new maplibregl.LngLatBounds();
+  bounds.extend([Number(origin.longitude), Number(origin.latitude)]);
+  bounds.extend([Number(destination.longitude), Number(destination.latitude)]);
+  const narrow = window.innerWidth <= 760;
+  const panelBottom = document.querySelector('.panel')?.getBoundingClientRect().bottom || Math.round(window.innerHeight * 0.6);
+  map.fitBounds(bounds, {
+    padding: narrow
+      ? { top: Math.min(window.innerHeight - 90, Math.round(panelBottom + 40)), right: 60, bottom: 32, left: 60 }
+      : { top: 110, right: 70, bottom: 100, left: 405 },
+    maxZoom: 8.2, duration: 650,
+  });
+}
+
 function renderGapRoute() {
   const source = map?.getSource('gap-link');
   if (!source) return;
-  const pair = activeView === 'gaps' ? gapPairs.find((item) => item.id === selectedGapId) : null;
+  const pair = activeView === 'gaps' ? gapPairs.find((item) => item.id === selectedGapId) : activeView === 'manual' ? manualPair : null;
   source.setData({
     type: 'FeatureCollection',
     features: pair?.route?.coordinates ? [{
@@ -538,18 +759,24 @@ function setActiveView(view) {
   selectedGapId = null;
   $('signal-view').hidden = view !== 'signals';
   $('gap-view').hidden = view !== 'gaps';
+  $('manual-view').hidden = view !== 'manual';
   $('season-view').hidden = view !== 'seasonal';
   $('signals-tab').classList.toggle('active', view === 'signals');
   $('gaps-tab').classList.toggle('active', view === 'gaps');
+  $('manual-tab').classList.toggle('active', view === 'manual');
   $('season-tab').classList.toggle('active', view === 'seasonal');
   $('signals-tab').setAttribute('aria-selected', view === 'signals' ? 'true' : 'false');
   $('gaps-tab').setAttribute('aria-selected', view === 'gaps' ? 'true' : 'false');
+  $('manual-tab').setAttribute('aria-selected', view === 'manual' ? 'true' : 'false');
   $('season-tab').setAttribute('aria-selected', view === 'seasonal' ? 'true' : 'false');
-  document.body.classList.toggle('gap-view-open', view === 'gaps');
+  document.body.classList.toggle('gap-view-open', view === 'gaps' || view === 'manual');
   document.body.classList.toggle('season-view-open', view === 'seasonal');
-  document.querySelector('.filter-row').hidden = view === 'gaps';
+  document.querySelector('.filter-row').hidden = view === 'gaps' || view === 'manual';
+  $('logistics-cost-control').hidden = view !== 'gaps' && view !== 'manual';
   if (view === 'seasonal') loadSeasonalData();
+  if (view === 'manual') { populateManualControls(); renderManualComparison(); }
   closeDetails();
+  if (styleReady) { renderMapMarkers(view === 'gaps' || view === 'manual' ? markets : filteredMarkets()); renderGapRoute(); }
 }
 
 function appendSeasonCards(target, items, stage) {
@@ -627,6 +854,8 @@ function renderList(items) {
       : 'Arrivals unreported';
     side.append(price, tag, trendTag, arrival);
     button.append(first, side);
+    button.addEventListener('pointerenter', () => setHoveredMarket(Number(market.id)));
+    button.addEventListener('pointerleave', () => setHoveredMarket(null));
     button.addEventListener('click', () => selectMarket(market.id, true));
     list.append(button);
   }
@@ -912,7 +1141,7 @@ function wireControls() {
   $('panel-content').addEventListener('scroll',()=>{if(!$('commodity-picker-popover').hidden)positionCommodityPopover();},{passive:true});
   window.addEventListener('resize',()=>{if(!$('commodity-picker-popover').hidden)positionCommodityPopover();});
   document.addEventListener('keydown',(event)=>{ if(event.key==='Escape'){ $('info-popover').hidden=true; closeDetails(); setCommodityPickerOpen(false); } });
-  $('commodity').addEventListener('change', () => { selectedGapId = null; closeDetails(); refreshData({ force: false }); });
+  $('commodity').addEventListener('change', () => { selectedGapId = null; manualPair = null; closeDetails(); if(styleReady){renderMapMarkers(markets);renderGapRoute();} refreshData({ force: false }); });
   $('state').addEventListener('change', () => { drawMarkets(); if(activeView==='seasonal') loadSeasonalData(); });
   $('market-search').addEventListener('input', drawMarkets);
   $('reset-map').addEventListener('click', () => { selectedGapId = null; map?.easeTo({ center: [80.5, 22.7], zoom: 4.35, duration: 600 }); closeDetails(); });
@@ -920,7 +1149,12 @@ function wireControls() {
   $('zoom-out').addEventListener('click', () => map?.zoomOut({ duration: 240 }));
   $('signals-tab').addEventListener('click', () => setActiveView('signals'));
   $('gaps-tab').addEventListener('click', () => setActiveView('gaps'));
+  $('manual-tab').addEventListener('click', () => setActiveView('manual'));
   $('season-tab').addEventListener('click', () => setActiveView('seasonal'));
+  $('manual-origin-state').addEventListener('change', () => { populateManualControls(); renderManualComparison(); });
+  $('manual-destination-state').addEventListener('change', () => { populateManualControls(); renderManualComparison(); });
+  $('manual-compare').addEventListener('click', runManualComparison);
+  $('transport-cost').addEventListener('input', () => { renderGapPairs(); renderManualComparison(); });
   $('gap-fit-map').addEventListener('click', () => {
     const pair = gapPairs.find((item) => item.id === selectedGapId);
     if (pair) return selectGap(pair.id);
