@@ -30,6 +30,13 @@ async function readJson(file) {
   return JSON.parse(await readFile(file, 'utf8'));
 }
 
+function reportingMarketIds(directory) {
+  const ids = directory.reportingMarketIds;
+  return Array.isArray(ids)
+    ? ids.map(Number).filter(Number.isFinite)
+    : directory.markets.map((market) => Number(market.id)).filter(Number.isFinite);
+}
+
 async function fetchText(url, { headers = {}, attempts = 3, timeout = 30000 } = {}) {
   let lastError;
   for (let n = 0; n < attempts; n += 1) {
@@ -138,6 +145,7 @@ async function weeklyTrend(market, commodityId, force = false) {
 }
 
 async function fetchArrivalReport(marketIds, commodityId, date, retryAttempts = 2) {
+  if (!marketIds.length) throw new Error('The latest directory refresh found no fruit or vegetable reporting markets.');
   const endpoint = 'https://api.agmarknet.gov.in/v1/dashboard-data/';
   const allRows = [];
   let page = 1;
@@ -287,7 +295,8 @@ async function buildSnapshot(commodityId, force = false, previousSnapshot = null
   if (!commodity) throw new Error('Choose a fruit or vegetable from the official commodity list.');
 
   const commodityByName = new Map(commodityDirectory.commodities.map((item) => [norm(item.name), item]));
-  const arrivalDate = await fetchLatestArrivalReport(marketDirectory.markets.map((market) => market.id), commodity.id);
+  const queryMarketIds = reportingMarketIds(marketDirectory);
+  const arrivalDate = await fetchLatestArrivalReport(queryMarketIds, commodity.id);
   const latestLabel = feedDateLabel(arrivalDate.date);
   const rows = arrivalDate.rows
     .filter((row) => Number.isFinite(row.weightedModalPricePerKg) && row.weightedModalPricePerKg > 0)
@@ -301,7 +310,7 @@ async function buildSnapshot(commodityId, force = false, previousSnapshot = null
   const arrivals = arrivalDate;
   const arrivalError = null;
   const history = arrivalDate
-    ? await fetchArrivalHistory(marketDirectory.markets.map((market) => market.id), commodity.id, arrivalDate.date, arrivals.rows, previousSnapshot)
+    ? await fetchArrivalHistory(queryMarketIds, commodity.id, arrivalDate.date, arrivals.rows, previousSnapshot)
     : { rows: [], byDate: {}, windowStart: '', windowEnd: '', daysCovered: 0, errors: [] };
   const activeIds = new Set([...rows.map((row) => Number(row.marketId)), ...arrivals.rows.map((row) => Number(row.marketId))]);
   const activeMarkets = marketDirectory.markets.filter((market) => activeIds.has(Number(market.id)));
@@ -317,7 +326,8 @@ async function buildSnapshot(commodityId, force = false, previousSnapshot = null
     arrivalHistoryWindowDays: ARRIVAL_HISTORY_DAYS, arrivalHistoryWindowStart: history.windowStart, arrivalHistoryWindowEnd: history.windowEnd,
     arrivalHistoryDaysCovered: history.daysCovered, arrivalHistoryErrors: history.errors,
     arrivalCoverage: arrivals.coverage, arrivalDuplicateMarketRows: arrivals.duplicateMarketRows,
-    arrivalError, arrivalsSource: 'AGMARKNET market details dashboard', pricesSource: 'AGMARKNET weighted modal price', commodity, marketDirectory, latestDate: latestLabel, startedAt, completedAt,
+    arrivalError, arrivalsSource: 'AGMARKNET market details dashboard', pricesSource: 'AGMARKNET weighted modal price', commodity,
+    marketDirectory: { ...marketDirectory, markets: activeMarkets }, latestDate: latestLabel, startedAt, completedAt,
     feedUrl: 'https://api.agmarknet.gov.in/v1/dashboard-data/',
     trendUrl: 'https://agmarknet.gov.in/',
     coordinateSource: 'AGMARKNET official market profile',
@@ -491,7 +501,7 @@ const handler = async (request, response) => {
             live = seasonalArrivalCache;
           } else {
             const reportDate = indiaDateIso();
-            const report = await fetchArrivalReport(marketDirectory.markets.map((market) => market.id), commodityIds, reportDate, 1);
+            const report = await fetchArrivalReport(reportingMarketIds(marketDirectory), commodityIds, reportDate, 1);
             const records = report.rows.map((row) => ({
               commodity: row.commodity, market: row.market, district: row.district, state: row.state,
               arrival_date: feedDateLabel(reportDate), modal_price: row.weightedModalPricePerKg === null ? null : Math.round(row.weightedModalPricePerKg * 100),

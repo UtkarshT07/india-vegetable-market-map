@@ -233,7 +233,8 @@ function renderMapMarkers(items) {
   const selectedGap = activeView === 'manual' ? manualPair : gapPairs.find((pair) => pair.id === selectedGapId);
   source.setData({
     type: 'FeatureCollection',
-    features: items.filter((market) => Number.isFinite(Number(market.longitude)) && Number.isFinite(Number(market.latitude))).map((market) => ({
+    features: items.filter((market) => market.longitude !== null && market.longitude !== undefined && market.latitude !== null && market.latitude !== undefined
+      && Number.isFinite(Number(market.longitude)) && Number.isFinite(Number(market.latitude))).map((market) => ({
       type: 'Feature',
       id: Number(market.id),
       properties: {

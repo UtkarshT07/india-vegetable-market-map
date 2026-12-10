@@ -1,0 +1,39 @@
+name: Refresh Indian agri market directory
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Daily official market reports; 01:30 Asia/Kolkata.
+    - cron: '0 20 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-market-directory
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Refresh official catalog and produce coverage
+        run: npm run update-markets
+      - name: Commit refreshed directory
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/data/markets.json web/data/commodities.json
+          if git diff --cached --quiet; then
+            echo "No directory changes to publish."
+          else
+            git commit -m "Refresh national agri market directory"
+            git push origin main
+          fi
