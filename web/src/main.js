@@ -23,6 +23,8 @@ const SIGNAL_SHORT_LABELS = { surplus: 'Surplus', tight: 'Tight supply', demand:
 const THRESHOLD = 4;
 
 let map;
+let sidebarWidth = 354;
+let sidebarWidthCustomized = false;
 let directory = [];
 let commodities = [];
 let snapshot = null;
@@ -698,7 +700,7 @@ function fitMarketPair(origin, destination) {
   map.fitBounds(bounds, {
     padding: narrow
       ? { top: Math.min(window.innerHeight - 90, Math.round(panelBottom + 40)), right: 60, bottom: 32, left: 60 }
-      : { top: 110, right: 70, bottom: 100, left: 405 },
+      : { top: 110, right: 70, bottom: 100, left: routeMapLeftPadding() },
     maxZoom: 8.2, duration: 650,
   });
 }
@@ -725,7 +727,7 @@ function fitGapRoute(pair) {
   map.fitBounds(bounds, {
     padding: narrow
       ? { top: Math.min(window.innerHeight - 90, Math.round(panelBottom + 40)), right: 60, bottom: 32, left: 60 }
-      : { top: 110, right: 70, bottom: 100, left: 405 },
+      : { top: 110, right: 70, bottom: 100, left: routeMapLeftPadding() },
     maxZoom: 8.2, duration: 650,
   });
 }
@@ -757,7 +759,7 @@ function selectGap(id) {
     map.fitBounds(bounds, {
       padding: narrow
         ? { top: Math.min(window.innerHeight - 90, Math.round(panelBottom + 40)), right: 60, bottom: 32, left: 60 }
-        : { top: 110, right: 70, bottom: 100, left: 405 },
+        : { top: 110, right: 70, bottom: 100, left: routeMapLeftPadding() },
       maxZoom: 8.2, duration: 650,
     });
   }
@@ -975,6 +977,64 @@ function closeDetails() {
   drawMarkets();
 }
 
+function setSidebarWidth(value, persist = false) {
+  const maxWidth = Math.max(280, Math.min(520, Math.floor(window.innerWidth * 0.56)));
+  const fallback = window.innerWidth <= 1180 ? 320 : 354;
+  const requested = Number(value) || fallback;
+  sidebarWidth = Math.round(Math.max(280, Math.min(maxWidth, requested)));
+  document.body.style.setProperty('--panel-width', sidebarWidth + 'px');
+  const handle = $('sidebar-resize-handle');
+  handle.setAttribute('aria-valuenow', String(sidebarWidth));
+  handle.setAttribute('aria-valuemax', String(maxWidth));
+  if (persist) {
+    sidebarWidthCustomized = true;
+    try { localStorage.setItem('mandi-signal-sidebar-width', String(sidebarWidth)); } catch { /* Keep the resized width for this session. */ }
+  }
+}
+
+function initializeSidebarWidth() {
+  let savedWidth = null;
+  try { savedWidth = Number(localStorage.getItem('mandi-signal-sidebar-width')) || null; } catch { savedWidth = null; }
+  sidebarWidthCustomized = savedWidth !== null;
+  setSidebarWidth(savedWidth || (window.innerWidth <= 1180 ? 320 : 354));
+}
+
+function wireSidebarResizing() {
+  const handle = $('sidebar-resize-handle');
+  const panel = $('filter-panel');
+  handle.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0 || document.body.classList.contains('panel-collapsed')) return;
+    event.preventDefault();
+    handle.setPointerCapture(event.pointerId);
+  });
+  handle.addEventListener('pointermove', (event) => {
+    if (!handle.hasPointerCapture(event.pointerId)) return;
+    setSidebarWidth(event.clientX - panel.getBoundingClientRect().left);
+  });
+  const finishResize = (event) => {
+    if (!handle.hasPointerCapture(event.pointerId)) return;
+    setSidebarWidth(event.clientX - panel.getBoundingClientRect().left, true);
+    handle.releasePointerCapture(event.pointerId);
+  };
+  handle.addEventListener('pointerup', finishResize);
+  handle.addEventListener('pointercancel', finishResize);
+  handle.addEventListener('keydown', (event) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const nextWidth = event.key === 'Home' ? 280
+      : event.key === 'End' ? Math.min(520, Math.floor(window.innerWidth * 0.56))
+      : sidebarWidth + (event.key === 'ArrowRight' ? 20 : -20);
+    setSidebarWidth(nextWidth, true);
+  });
+}
+
+function routeMapLeftPadding() {
+  if (window.innerWidth <= 980) return 60;
+  if (document.body.classList.contains('panel-collapsed')) return 70;
+  const panel = $('filter-panel');
+  return Math.round((panel?.getBoundingClientRect().right || sidebarWidth) + 32);
+}
+
 function setPanelCollapsed(collapsed) {
   const isMobile = window.matchMedia('(max-width: 980px)').matches;
   document.body.classList.toggle('panel-collapsed', collapsed);
@@ -1145,6 +1205,11 @@ function monitorTrendUpdate(commodityId, startedAt) {
 
 function wireControls() {
   if ($('commodity-picker-popover').parentElement !== document.body) document.body.append($('commodity-picker-popover'));
+  initializeSidebarWidth();
+  wireSidebarResizing();
+  window.addEventListener('resize', () => {
+    setSidebarWidth(sidebarWidthCustomized ? sidebarWidth : (window.innerWidth <= 1180 ? 320 : 354));
+  });
   const mobilePanelQuery = window.matchMedia('(max-width: 980px)');
   setPanelCollapsed(mobilePanelQuery.matches);
   mobilePanelQuery.addEventListener('change', (event) => setPanelCollapsed(event.matches));
