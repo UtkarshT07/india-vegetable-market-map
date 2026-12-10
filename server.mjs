@@ -24,6 +24,7 @@ const trendRefreshesByCommodity = new Map();
 let knownData = null;
 const knownDataByCommodity = new Map();
 const trendCache = new Map();
+let ogdPriceCache = null;
 
 async function readJson(file) {
   return JSON.parse(await readFile(file, 'utf8'));
@@ -60,6 +61,56 @@ function indiaDateIso() {
 function feedDateLabel(isoDate) {
   const match = String(isoDate || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
   return match ? `${match[3]}/${match[2]}/${match[1]}` : '';
+}
+
+async function fetchOgdCurrentPrices(force = false) {
+  if (!force && ogdPriceCache && Date.now() - ogdPriceCache.fetchedAt < 15 * 60 * 1000) return ogdPriceCache;
+  const pageUrl = 'https://data.gov.in/resource/current-daily-price-various-commodities-various-markets-mandi';
+  const page = await fetchText(pageUrl, { headers: { ...AG_HEADERS, Accept: 'text/html,application/xhtml+xml' }, attempts: 2, timeout: 20000 });
+  const encoded = page.match(/field_datafile_url:\s*\"([^\"]+)\"/)?.[1];
+  if (!encoded) throw new Error('The OGD page did not expose its current daily price feed.');
+  const apiUrl = new URL(JSON.parse('"' + encoded + '"').replaceAll('&amp;', '&'));
+  apiUrl.searchParams.set('format', 'json');
+  apiUrl.searchParams.set('offset', '0');
+  apiUrl.searchParams.set('limit', 'all');
+  const payload = await fetchJson(apiUrl.toString(), { headers: AG_HEADERS, attempts: 2, timeout: 30000 });
+  if (!Array.isArray(payload.records)) throw new Error('The OGD daily price feed returned no records.');
+  const dates = payload.records.map((row) => String(row.arrival_date || '')).filter(Boolean);
+  const fetched = { records: payload.records, fetchedAt: Date.now(), reportDate: dates.sort((a, b) => {
+    const [ad, am, ay] = a.split('/').map(Number); const [bd, bm, by] = b.split('/').map(Number);
+    return new Date(by, bm - 1, bd) - new Date(ay, am - 1, ad);
+  })[0] || '' };
+  ogdPriceCache = fetched;
+  return fetched;
+}
+
+const normName = (value) => String(value || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, ' ').trim();
+
+function buildCropPriceEntries(records, cropDefinitions, stateFilter = 'all') {
+  const requestedState = normName(stateFilter);
+  return cropDefinitions.map((crop) => {
+    const names = new Set(crop.matches.map(normName));
+    const matched = records.filter((row) => names.has(normName(row.commodity))
+      && (requestedState === 'all' || normName(row.state) === requestedState));
+    const newest = matched.map((row) => String(row.arrival_date || '')).sort((a, b) => {
+      const parse = (value) => { const [day, month, year] = value.split('/').map(Number); return new Date(year, month - 1, day).getTime(); };
+      return parse(b) - parse(a);
+    })[0] || '';
+    const rows = matched.filter((row) => row.arrival_date === newest).map((row) => ({
+      market: String(row.market || ''), district: String(row.district || ''), state: String(row.state || ''),
+      commodity: String(row.commodity || crop.name), variety: String(row.variety || ''), grade: String(row.grade || ''),
+      modalPricePerKg: Number.isFinite(Number(row.modal_price)) ? Number((Number(row.modal_price) / 100).toFixed(2)) : null,
+      minPricePerKg: Number.isFinite(Number(row.min_price)) ? Number((Number(row.min_price) / 100).toFixed(2)) : null,
+      maxPricePerKg: Number.isFinite(Number(row.max_price)) ? Number((Number(row.max_price) / 100).toFixed(2)) : null,
+      reportDate: newest,
+    }));
+    const priceValues = rows.map((row) => row.modalPricePerKg).filter(Number.isFinite).sort((a, b) => a - b);
+    const middle = Math.floor(priceValues.length / 2);
+    const medianPricePerKg = !priceValues.length ? null : priceValues.length % 2
+      ? priceValues[middle] : Number(((priceValues[middle - 1] + priceValues[middle]) / 2).toFixed(2));
+    return { ...crop, reportDate: newest, marketCount: new Set(rows.map((row) => row.market + '|' + row.state)).size,
+      medianPricePerKg, rows: rows.sort((a, b) => a.modalPricePerKg - b.modalPricePerKg) };
+  });
 }
 
 async function mapWithLimit(items, limit, fn) {
@@ -364,7 +415,7 @@ async function refresh(commodityId, force = true) {
   const task = (async () => {
     try {
       const previous = await loadSnapshotForCommodity(id);
-      const snapshot = await buildSnapshot(id, force, previous);
+      let snapshot = await buildSnapshot(id, force, previous);
       if (previous && Number(previous.commodity?.id) === Number(commodityId) && previous.trends) {
         const newTrendCount = Object.keys(snapshot.trends || {}).length;
         snapshot.trends = { ...previous.trends, ...snapshot.trends };
@@ -392,7 +443,10 @@ async function refresh(commodityId, force = true) {
       console.warn('Market refresh failed:', error?.stack || error);
       const previous = await loadSnapshotForCommodity(id);
       if (previous) {
-        return { ...previous, stale: true, refreshError: 'The latest official feed could not be reached. Showing the last successful snapshot.', refreshErrorDetail: error.message || String(error) };
+        const sourceError = Boolean(error?.status) || /AGMARKNET|OGD|official source/i.test(error?.message || '');
+        return { ...previous, stale: true,
+          refreshError: sourceError ? 'The official report could not be retrieved. Showing the last saved report.' : 'A processing error stopped the refresh. Showing the last saved report.',
+          refreshErrorDetail: error.message || String(error) };
       }
       throw error;
     }
@@ -421,6 +475,23 @@ const handler = async (request, response) => {
       const requestedCommodity = url.searchParams.get('commodityId');
       const previous = requestedCommodity ? await loadSnapshotForCommodity(requestedCommodity) : await loadLastGood();
       return previous ? sendJson(response, 200, { ...previous, stale: true }) : sendJson(response, 404, { message: 'No previous refresh has been saved yet.' });
+    }
+    if (url.pathname === '/api/seasonal') {
+      try {
+        const force = url.searchParams.get('force') === '1';
+        const state = url.searchParams.get('state') || 'all';
+        const [calendar, live] = await Promise.all([
+          readJson(path.join(DATA_DIR, 'seasonal-crops.json')),
+          fetchOgdCurrentPrices(force),
+        ]);
+        const month = Number(new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', month: 'numeric' }).format(new Date()));
+        const season = calendar.seasons.find((item) => item.months.includes(month));
+        const cropPrices = buildCropPriceEntries(live.records, season?.crops || [], state);
+        const commercialCrops = buildCropPriceEntries(live.records, calendar.commercialCrops || [], state);
+        return sendJson(response, 200, { season, cropPrices, commercialCrops, state, source: 'Government OGD daily price feed generated from AGMARKNET', sourceUrl: 'https://data.gov.in/resource/current-daily-price-various-commodities-various-markets-mandi', fetchedAt: new Date(live.fetchedAt).toISOString(), reportDate: live.reportDate, calendarSource: calendar.source, calendarSourceUrl: calendar.sourceUrl, calendarNote: calendar.note });
+      } catch (error) {
+        return sendJson(response, 503, { message: 'The seasonal crop feed is temporarily unavailable.', detail: error.message || String(error) });
+      }
     }
     if (url.pathname === '/api/refresh') {
       const id = Number(url.searchParams.get('commodityId') || 65);

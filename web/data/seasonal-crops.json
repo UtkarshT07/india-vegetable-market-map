@@ -1,0 +1,55 @@
+{
+  "source": "Indian Council of Agricultural Research cropping calendar",
+  "sourceUrl": "https://icar.gov.in/sites/default/files/Circulars/India_BRICS_Agriculture_Report.pdf",
+  "note": "National season windows are broad guidance. State, altitude, irrigation, variety and weather change actual sowing and harvest dates.",
+  "seasons": [
+    {
+      "id": "kharif",
+      "label": "Kharif · monsoon",
+      "months": [6, 7, 8, 9, 10],
+      "stage": "Sowing is commonly in June–July; harvest often begins in October–November.",
+      "crops": [
+        { "name": "Rice", "matches": ["Rice", "Paddy"] },
+        { "name": "Maize", "matches": ["Maize"] },
+        { "name": "Sorghum", "matches": ["Jowar(Sorghum)", "Sorghum"] },
+        { "name": "Bajra", "matches": ["Bajra(Pearl Millet)", "Bajra"] },
+        { "name": "Pigeon pea", "matches": ["Arhar (Tur/Red Gram)", "Tur"] },
+        { "name": "Moong", "matches": ["Green Gram (Moong)", "Moong"] },
+        { "name": "Soybean", "matches": ["Soyabean", "Soybean"] },
+        { "name": "Groundnut", "matches": ["Groundnut"] },
+        { "name": "Cotton", "matches": ["Cotton"] }
+      ]
+    },
+    {
+      "id": "rabi",
+      "label": "Rabi · winter",
+      "months": [10, 11, 12, 1, 2, 3],
+      "stage": "Sowing commonly runs October–December; harvest often starts in March–April.",
+      "crops": [
+        { "name": "Wheat", "matches": ["Wheat"] },
+        { "name": "Barley", "matches": ["Barley(Jau)", "Barley"] },
+        { "name": "Chickpea / gram", "matches": ["Bengal Gram(Gram)", "Gram", "Chana"] },
+        { "name": "Mustard", "matches": ["Mustard", "Rape Seed"] },
+        { "name": "Lentil", "matches": ["Lentil (Masur)(Whole)", "Masur"] },
+        { "name": "Peas", "matches": ["Peas(Dry)", "Peas"] }
+      ]
+    },
+    {
+      "id": "zaid",
+      "label": "Zaid · summer",
+      "months": [3, 4, 5, 6],
+      "stage": "Short-duration irrigated crops are commonly grown between Rabi and Kharif.",
+      "crops": [
+        { "name": "Watermelon", "matches": ["Watermelon"] },
+        { "name": "Muskmelon", "matches": ["Musk Melon"] },
+        { "name": "Cucumber", "matches": ["Cucumbar(Kheera)", "Cucumber"] },
+        { "name": "Moong", "matches": ["Green Gram (Moong)", "Moong"] }
+      ]
+    }
+  ],
+  "commercialCrops": [
+    { "name": "Cotton", "matches": ["Cotton"], "context": "Kharif fibre crop; daily mandi price rows do not measure lint stocks, mill use or national demand." },
+    { "name": "Sugarcane", "matches": ["Sugarcane"], "context": "Mill-linked crop; cane prices and sugar output/stocks are separate measures." },
+    { "name": "Sugar", "matches": ["Sugar"], "context": "Processed product, shown separately from sugarcane." }
+  ]
+}

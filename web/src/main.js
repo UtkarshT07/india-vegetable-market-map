@@ -9,7 +9,7 @@ const dateLabel = (value) => {
   const date = bits.length === 3 ? new Date(Number(bits[2]), Number(bits[1]) - 1, Number(bits[0])) : new Date(value + 'T00:00:00');
   return Number.isNaN(date.getTime()) ? String(value) : new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
 };
-const stampLabel = (value) => value ? new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(value)) : '—';
+const stampLabel = (value) => value ? new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(new Date(value)) : '—';
 const median = (values) => {
   const sorted = values.filter((value) => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value))).map(Number).sort((a, b) => a - b);
   if (!sorted.length) return null;
@@ -36,6 +36,7 @@ let toastTimer = null;
 let activeView = 'signals';
 let gapPairs = [];
 let selectedGapId = null;
+let seasonalData = null;
 
 function notify(message, tone = '') {
   const toast = $('toast');
@@ -437,13 +438,53 @@ function setActiveView(view) {
   selectedGapId = null;
   $('signal-view').hidden = view !== 'signals';
   $('gap-view').hidden = view !== 'gaps';
+  $('season-view').hidden = view !== 'seasonal';
   $('signals-tab').classList.toggle('active', view === 'signals');
   $('gaps-tab').classList.toggle('active', view === 'gaps');
+  $('season-tab').classList.toggle('active', view === 'seasonal');
   $('signals-tab').setAttribute('aria-selected', view === 'signals' ? 'true' : 'false');
   $('gaps-tab').setAttribute('aria-selected', view === 'gaps' ? 'true' : 'false');
+  $('season-tab').setAttribute('aria-selected', view === 'seasonal' ? 'true' : 'false');
   document.body.classList.toggle('gap-view-open', view === 'gaps');
+  document.body.classList.toggle('season-view-open', view === 'seasonal');
   document.querySelector('.filter-row').hidden = view === 'gaps';
+  if (view === 'seasonal') loadSeasonalData();
   closeDetails();
+}
+
+function appendSeasonCards(target, items, stage) {
+  target.replaceChildren();
+  if (!items.length) { const empty=document.createElement('div'); empty.className='season-empty'; empty.textContent='No matching official daily price rows in the selected state.'; target.append(empty); return; }
+  for (const item of items) {
+    const card=document.createElement('details'); card.className='season-card';
+    const summary=document.createElement('summary');
+    const name=document.createElement('span'); name.className='season-crop-name'; name.textContent=item.name;
+    const meta=document.createElement('span'); meta.className='season-crop-meta'; meta.textContent=item.marketCount ? `${item.marketCount} markets · ${dateLabel(item.reportDate)}` : 'No current rows';
+    summary.append(name,meta); card.append(summary);
+    const note=document.createElement('p'); note.textContent=item.context || `${stage} Season timing is national guidance; local windows vary.`; card.append(note);
+    if (item.marketCount) {
+      const price=document.createElement('p'); price.textContent=`Median reported modal price ₹${Number(item.medianPricePerKg).toFixed(2)}/kg equivalent · OGD source units are ₹/quintal.`; card.append(price);
+      const rows=document.createElement('div'); rows.className='season-markets';
+      for (const market of item.rows.slice(0,4)) { const line=document.createElement('div'); line.className='season-market'; const place=document.createElement('span'); place.textContent=[market.market,market.district,market.state].filter(Boolean).join(' · '); const value=document.createElement('strong'); value.textContent=money(market.modalPricePerKg)+'/kg'; line.append(place,value); rows.append(line); }
+      card.append(rows);
+    }
+    target.append(card);
+  }
+}
+
+async function loadSeasonalData(force=false) {
+  const list=$('season-list'); $('season-title').textContent='Loading official market reports…';
+  try {
+    const response=await fetch('/api/seasonal?state='+encodeURIComponent($('state').value)+'&force='+(force?'1':'0'),{cache:'no-store'});
+    const data=await response.json(); if(!response.ok) throw new Error(data.detail||data.message||'Seasonal feed unavailable.');
+    seasonalData=data; $('season-title').textContent=data.season.label+' · '+data.season.stage;
+    $('season-asof').textContent='Prices through '+dateLabel(data.reportDate);
+    appendSeasonCards(list,data.cropPrices,data.season.stage);
+    appendSeasonCards($('commercial-crop-list'),data.commercialCrops,'Commercial crop context.');
+  } catch(error) {
+    $('season-title').textContent='Seasonal prices unavailable';
+    list.replaceChildren(); const note=document.createElement('div'); note.className='season-empty'; note.textContent=error.message+' Season calendar remains available from ICAR; retry with Refresh data.'; list.append(note);
+  }
 }
 
 function sortMarkets(items) {
@@ -525,7 +566,7 @@ function renderDetails(market) {
   textNode(card, '.detail-market', market.market);
   textNode(card, '.detail-location', (market.district ? market.district + ' · ' : '') + market.state);
   textNode(card, '.detail-price-value', money(market.pricePerKg) + '/kg');
-  textNode(card, '.detail-date', 'Report date\n' + dateLabel(snapshot?.latestDate));
+  textNode(card, '.detail-date', 'Report date · ' + dateLabel(snapshot?.latestDate) + '\nFetched at · ' + stampLabel(snapshot?.completedAt));
   textNode(card, '.detail-signal-name', SIGNAL_LABELS[market.assessment] || SIGNAL_LABELS.insufficient);
   textNode(card, '.detail-signal-copy', market.assessmentReason);
   textNode(card, '.detail-arrival', market.arrival && market.arrival.arrivalQuantity !== null
@@ -612,7 +653,9 @@ function populateFilters() {
     select.append(group);
   }
   const tomato = commodities.find((item) => item.name.toLowerCase() === 'tomato');
-  if (tomato) select.value = String(tomato.id);
+  const options=$('commodity-options');
+  for (const commodity of commodities) { const option=document.createElement('option'); option.value=commodity.name; options.append(option); }
+  if (tomato) { select.value = String(tomato.id); $('commodity-search').value=tomato.name; }
   const states = [...new Set(directory.map((market) => market.state))].sort((a, b) => a.localeCompare(b));
   for (const state of states) { const option = document.createElement('option'); option.value = state; option.textContent = state; $('state').append(option); }
 }
@@ -652,7 +695,7 @@ async function refreshData({ force = true } = {}) {
     $('top-status-text').textContent = (body.stale ? 'Showing saved report · ' : 'Official feed through ') + dateLabel(body.latestDate) + ' · checked ' + stampLabel(body.completedAt);
     $('top-status-text').className = body.stale ? 'stale-text' : '';
     $('feed-note').textContent = (body.stale ? 'Saved snapshot · ' : 'Daily report · ') + dateLabel(body.latestDate) + ' · arrivals ' + (body.arrivalRowsCount ?? (body.arrivals || []).length) + '/' + directory.length + ' · history loaded ' + (body.arrivalHistoryDaysCovered || 0) + '/' + (body.arrivalHistoryWindowDays || 14) + ' dates' + (body.arrivalsStale ? ' · arrivals saved' : '') + (body.trendsPending ? ' · 7-day price trends updating in background' : '');
-    if (body.stale) notify(body.refreshError || 'Showing the last successful refresh.', 'warn');
+    if (body.stale) notify((body.refreshError || 'Showing the last saved report.') + (body.refreshErrorDetail ? ' · ' + body.refreshErrorDetail : ''), 'warn');
     else if (body.arrivalError) notify('Prices refreshed; the latest arrival report is unavailable. Affected markets need more evidence.', 'warn');
     else if (body.arrivalHistoryErrors?.length) notify('Latest report refreshed; some days in the arrival baseline could not be reached.', 'warn');
     else if (body.trendsPending) notify('Daily prices and arrival history refreshed. Weekly price trends are updating in the background.', 'success');
@@ -719,15 +762,21 @@ function wireControls() {
   $('mobile-panel-toggle').addEventListener('click', () => {
     setMobilePanelCollapsed(!document.body.classList.contains('panel-collapsed'));
   });
-  $('refresh').addEventListener('click', () => refreshData({ force: true }));
+  $('refresh').addEventListener('click', async () => { await refreshData({ force: true }); if(activeView==='seasonal') await loadSeasonalData(true); });
+  $('commodity-search').addEventListener('change', () => {
+    const query=$('commodity-search').value.trim().toLowerCase();
+    const match=commodities.find((item)=>item.name.toLowerCase()===query);
+    if (match && Number($('commodity').value)!==Number(match.id)) { $('commodity').value=String(match.id); $('commodity').dispatchEvent(new Event('change',{bubbles:true})); }
+  });
   $('commodity').addEventListener('change', () => { selectedGapId = null; closeDetails(); refreshData({ force: false }); });
-  $('state').addEventListener('change', drawMarkets);
+  $('state').addEventListener('change', () => { drawMarkets(); if(activeView==='seasonal') loadSeasonalData(); });
   $('market-search').addEventListener('input', drawMarkets);
   $('reset-map').addEventListener('click', () => { selectedGapId = null; map?.easeTo({ center: [80.5, 22.7], zoom: 4.35, duration: 600 }); closeDetails(); });
   $('zoom-in').addEventListener('click', () => map?.zoomIn({ duration: 240 }));
   $('zoom-out').addEventListener('click', () => map?.zoomOut({ duration: 240 }));
   $('signals-tab').addEventListener('click', () => setActiveView('signals'));
   $('gaps-tab').addEventListener('click', () => setActiveView('gaps'));
+  $('season-tab').addEventListener('click', () => setActiveView('seasonal'));
   $('gap-fit-map').addEventListener('click', () => {
     const pair = gapPairs.find((item) => item.id === selectedGapId);
     if (pair) return selectGap(pair.id);
