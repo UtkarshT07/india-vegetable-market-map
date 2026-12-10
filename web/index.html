@@ -72,12 +72,12 @@
       <div class="gap-title-row"><div><span class="eyebrow">POTENTIAL MARKET CONNECTIONS</span><p class="gap-subheading">Pair supply with higher-price pressure</p></div><div class="gap-title-actions"><span id="gap-count" class="count-pill">0 pairs</span><button id="gap-fit-map" class="gap-fit-map" type="button" title="Fit selected pair or India view" aria-label="Fit selected pair or India view">⌖</button></div></div>
       <p id="gap-intro" class="gap-intro">Same crop and report date. Sources need a surplus signal; destinations need a higher price plus tight-supply or demand-pressure evidence.</p>
       <label class="gap-radius-label" for="gap-radius">Show pairs within</label>
-      <div class="select-wrap gap-radius-wrap"><select id="gap-radius" aria-label="Maximum straight-line distance">
-        <option value="150">150 km straight-line</option>
-        <option value="300">300 km straight-line</option>
-        <option value="500">500 km straight-line</option>
-        <option value="750" selected>750 km straight-line</option>
-        <option value="1000">1,000 km straight-line</option>
+      <div class="select-wrap gap-radius-wrap"><select id="gap-radius" aria-label="Maximum road distance">
+        <option value="150">150 km by road</option>
+        <option value="300">300 km by road</option>
+        <option value="500">500 km by road</option>
+        <option value="750" selected>750 km by road</option>
+        <option value="1000">1,000 km by road</option>
         <option value="100000">India-wide</option>
       </select><span>⌄</span></div>
       <div id="gap-list" class="gap-list" aria-live="polite"><div class="empty-state">Waiting for the latest crop report.</div></div>
@@ -101,6 +101,6 @@
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div id="info-popover" class="info-popover" hidden><button class="popover-close" type="button" aria-label="Close">×</button><strong>How to read these signals</strong><p>The app compares the latest reported arrival and arrival-weighted modal price with the same market and crop's previous 14 calendar days. A baseline needs at least 4 earlier arrival reports spanning 7 days. Surplus and tight-supply signals require arrival and price movement to agree.</p><p><b>Market gaps</b> match same-crop, same-date source markets with a surplus signal to nearby higher-price markets with tight-supply or demand-pressure evidence. Each card shows the cross-market price edge and both markets' local arrival/price movements.</p><p><b>Demand · proxy</b> means weighted price rose at least 6% while arrivals were no more than 15% below the recent median. It does not measure buyer orders or traded volume. Arrival totals are not confirmed shippable stock; price edges exclude freight, fees, spoilage and handling. The Seasonal crops view is a watchlist, not a claim of surplus or confirmed demand.</p></div>
-  <script type="module" src="/src/main.js?v=20261210j"></script>
+  <script type="module" src="/src/main.js?v=20261210k"></script>
 </body>
 </html>

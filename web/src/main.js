@@ -36,6 +36,10 @@ let toastTimer = null;
 let activeView = 'signals';
 let gapPairs = [];
 let selectedGapId = null;
+const roadRouteCache = new Map();
+const roadRouteQueue = [];
+let roadRouteObserver = null;
+let roadRouteRequestActive = false;
 let seasonalData = null;
 
 function notify(message, tone = '') {
@@ -158,8 +162,11 @@ function makeMap() {
     styleReady = true;
     map.addSource('market-data', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
     map.addSource('gap-link', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    map.addLayer({ id: 'gap-link-glow', type: 'line', source: 'gap-link', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: {
+      'line-color': '#f1cc78', 'line-width': 9, 'line-opacity': 0.2, 'line-blur': 3,
+    } });
     map.addLayer({ id: 'gap-link-line', type: 'line', source: 'gap-link', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: {
-      'line-color': '#f1cc78', 'line-width': 2.5, 'line-opacity': 0.9, 'line-dasharray': [2, 1.2],
+      'line-color': '#f1cc78', 'line-width': 3.5, 'line-opacity': 0.98,
     } });
     const signalColor = ['match', ['get', 'assessment'],
       'surplus', SIGNAL_COLORS.surplus, 'tight', SIGNAL_COLORS.tight, 'demand', SIGNAL_COLORS.demand,
@@ -274,6 +281,55 @@ function distanceKm(first, second) {
   return 6371 * 2 * Math.atan2(Math.sqrt(value), Math.sqrt(1 - value));
 }
 
+function routeKey(origin, destination) {
+  return String(origin.id) + ':' + String(destination.id);
+}
+
+function formatTravelTime(seconds) {
+  const minutes = Math.max(1, Math.round(Number(seconds) / 60));
+  const hours = Math.floor(minutes / 60);
+  const remainder = minutes % 60;
+  if (hours && remainder) return `~${hours}h ${remainder}m`;
+  if (hours) return `~${hours}h`;
+  return `~${minutes}m`;
+}
+
+function enqueueRoadRoute(pair) {
+  const key = routeKey(pair.origin, pair.destination);
+  if (roadRouteCache.has(key) || roadRouteQueue.some((item) => item.key === key)) return;
+  roadRouteQueue.push({ key, pair });
+  processRoadRouteQueue();
+}
+
+async function processRoadRouteQueue() {
+  if (roadRouteRequestActive || !roadRouteQueue.length) return;
+  roadRouteRequestActive = true;
+  const { key, pair } = roadRouteQueue.shift();
+  const start = `${Number(pair.origin.longitude).toFixed(6)},${Number(pair.origin.latitude).toFixed(6)}`;
+  const end = `${Number(pair.destination.longitude).toFixed(6)},${Number(pair.destination.latitude).toFixed(6)}`;
+  try {
+    const url = `https://router.project-osrm.org/route/v1/driving/${start};${end}?overview=full&geometries=geojson&steps=false`;
+    const response = await fetch(url, { cache: 'force-cache', signal: AbortSignal.timeout(15000) });
+    const body = await response.json();
+    const route = body.code === 'Ok' && body.routes?.[0];
+    if (!response.ok || !route || !Array.isArray(route.geometry?.coordinates)) throw new Error('Road route is unavailable.');
+    roadRouteCache.set(key, {
+      distanceKm: Number((route.distance / 1000).toFixed(1)),
+      durationSeconds: Number(route.duration),
+      coordinates: route.geometry.coordinates,
+    });
+  } catch {
+    roadRouteCache.set(key, { error: true });
+  } finally {
+    roadRouteRequestActive = false;
+    renderGapPairs();
+    if (styleReady) renderGapRoute();
+    const selected = gapPairs.find((item) => item.id === selectedGapId);
+    if (selected?.route?.coordinates && map) fitGapRoute(selected);
+    processRoadRouteQueue();
+  }
+}
+
 function hasGapEvidence(market, reportDate) {
   const arrival = market.arrival;
   return Boolean(arrival)
@@ -301,16 +357,21 @@ function buildGapPairs() {
       const destinationPrice = Number(destination.arrival.weightedModalPricePerKg);
       const priceGapPerKg = destinationPrice - originPrice;
       if (priceGapPerKg <= 0) continue;
-      const km = distanceKm(origin, destination);
-      if (!Number.isFinite(km) || km > radius) continue;
+      const straightLineKm = distanceKm(origin, destination);
+      if (!Number.isFinite(straightLineKm) || straightLineKm > radius) continue;
+      const roadRoute = roadRouteCache.get(routeKey(origin, destination));
+      if (roadRoute?.distanceKm > radius) continue;
       pairs.push({
         id: String(origin.id) + ':' + String(destination.id), origin, destination,
         reportDate, originPrice, destinationPrice, priceGapPerKg,
-        priceGapPerTonne: priceGapPerKg * 1000, distanceKm: km,
+        priceGapPerTonne: priceGapPerKg * 1000, straightLineKm, route: roadRoute || null,
+        distanceKm: roadRoute?.distanceKm ?? null,
       });
     }
   }
-  return pairs.sort((a, b) => b.priceGapPerKg - a.priceGapPerKg || a.distanceKm - b.distanceKm || a.origin.market.localeCompare(b.origin.market));
+  return pairs.sort((a, b) => b.priceGapPerKg - a.priceGapPerKg
+    || (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity)
+    || a.origin.market.localeCompare(b.origin.market));
 }
 
 function gapNode(tagName, className, value) {
@@ -333,9 +394,12 @@ function renderGapPairs() {
   const crop = snapshot?.commodity?.name || 'selected crop';
   const date = dateLabel(snapshot?.latestDate);
   const radius = Number($('gap-radius').value);
-  const distanceLimit = radius >= 100000 ? 'India-wide' : 'within ' + radius.toLocaleString('en-IN') + ' km straight-line';
-  $('gap-intro').textContent = crop + ' · latest report ' + date + ' · ' + distanceLimit + '. Pairing requires surplus evidence at the source, price and pressure evidence at the destination, and a positive same-day price edge.';
+  const distanceLimit = radius >= 100000 ? 'India-wide' : 'within ' + radius.toLocaleString('en-IN') + ' km by road';
+  $('gap-intro').textContent = crop + ' · latest report ' + date + ' · ' + distanceLimit + '. Road distance and approximate drive time follow OpenStreetMap routes. Pairing requires surplus evidence at the source, price and pressure evidence at the destination, and a positive same-day price edge.';
   const list = $('gap-list');
+  roadRouteObserver?.disconnect();
+  roadRouteObserver = null;
+  const scrollTop = list.scrollTop;
   list.replaceChildren();
   if (!snapshot) {
     const waiting = document.createElement('div');
@@ -347,7 +411,7 @@ function renderGapPairs() {
   if (!gapPairs.length) {
     const empty = document.createElement('div');
     empty.className = 'empty-state';
-    empty.textContent = 'No nearby pair currently meets both the pressure-evidence and positive-price-edge rules. Widen the distance, choose another crop, or refresh when more market reports are available.';
+    empty.textContent = roadRouteRequestActive || roadRouteQueue.length ? 'Calculating practical road routes for candidate pairs…' : 'No pair currently meets the pressure-evidence, positive-price-edge, and road-distance rules. Widen the distance, choose another crop, or refresh when more market reports are available.';
     list.append(empty);
     return;
   }
@@ -356,11 +420,16 @@ function renderGapPairs() {
     card.type = 'button';
     card.className = 'gap-pair' + (pair.id === selectedGapId ? ' selected' : '');
     card.setAttribute('aria-pressed', pair.id === selectedGapId ? 'true' : 'false');
-    card.setAttribute('aria-label', pair.origin.market + ' surplus source to ' + pair.destination.market + ' higher-price destination; gross price gap ' + money(pair.priceGapPerKg) + ' per kilogram');
+    const routeSummary = pair.route?.distanceKm !== undefined
+      ? `${pair.route.distanceKm.toLocaleString('en-IN')} km by road, ${formatTravelTime(pair.route.durationSeconds)}`
+      : pair.route?.error ? 'road route unavailable' : 'road route calculating';
+    card.setAttribute('aria-label', pair.origin.market + ' surplus source to ' + pair.destination.market + ' higher-price destination; ' + routeSummary + '; gross price gap ' + money(pair.priceGapPerKg) + ' per kilogram');
 
     const top = document.createElement('div'); top.className = 'gap-card-top';
     top.append(gapNode('span', 'gap-role origin', 'CANDIDATE ' + String(gapPairs.indexOf(pair) + 1)));
-    top.append(gapNode('span', 'gap-distance', '≈ ' + Math.max(1, Math.round(pair.distanceKm / 10) * 10) + ' km straight-line'));
+    top.append(gapNode('span', 'gap-distance', pair.route?.distanceKm !== undefined
+      ? `${pair.route.distanceKm.toLocaleString('en-IN')} km road · ${formatTravelTime(pair.route.durationSeconds)}`
+      : pair.route?.error ? 'Road route unavailable' : 'Calculating road route…'));
 
     const points = document.createElement('div'); points.className = 'gap-points';
     const originBox = document.createElement('div'); originBox.className = 'gap-market';
@@ -388,8 +457,19 @@ function renderGapPairs() {
     evidence.append(spread, pressure);
     card.append(top, points, evidence);
     card.addEventListener('click', () => selectGap(pair.id));
+    card.dataset.routeKey = routeKey(pair.origin, pair.destination);
     list.append(card);
   }
+  list.scrollTop = scrollTop;
+  roadRouteObserver = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const pair = gapPairs.find((item) => routeKey(item.origin, item.destination) === entry.target.dataset.routeKey);
+      if (pair && !pair.route) enqueueRoadRoute(pair);
+      roadRouteObserver.unobserve(entry.target);
+    }
+  }, { root: list, rootMargin: '220px 0px' });
+  for (const card of list.querySelectorAll('.gap-pair')) roadRouteObserver.observe(card);
 }
 
 function renderGapRoute() {
@@ -398,10 +478,24 @@ function renderGapRoute() {
   const pair = activeView === 'gaps' ? gapPairs.find((item) => item.id === selectedGapId) : null;
   source.setData({
     type: 'FeatureCollection',
-    features: pair ? [{
+    features: pair?.route?.coordinates ? [{
       type: 'Feature', properties: { originId: pair.origin.id, destinationId: pair.destination.id },
-      geometry: { type: 'LineString', coordinates: [[Number(pair.origin.longitude), Number(pair.origin.latitude)], [Number(pair.destination.longitude), Number(pair.destination.latitude)]] },
+      geometry: { type: 'LineString', coordinates: pair.route.coordinates },
     }] : [],
+  });
+}
+
+function fitGapRoute(pair) {
+  if (!map || !pair?.route?.coordinates?.length) return;
+  const bounds = new maplibregl.LngLatBounds();
+  for (const coordinate of pair.route.coordinates) bounds.extend(coordinate);
+  const narrow = window.innerWidth <= 760;
+  const panelBottom = document.querySelector('.panel')?.getBoundingClientRect().bottom || Math.round(window.innerHeight * 0.6);
+  map.fitBounds(bounds, {
+    padding: narrow
+      ? { top: Math.min(window.innerHeight - 90, Math.round(panelBottom + 40)), right: 60, bottom: 32, left: 60 }
+      : { top: 110, right: 70, bottom: 100, left: 405 },
+    maxZoom: 8.2, duration: 650,
   });
 }
 
@@ -413,11 +507,17 @@ function selectGap(id) {
   document.body.classList.remove('has-detail');
   $('detail-card').hidden = true;
   renderGapPairs();
+  if (!pair.route) enqueueRoadRoute(pair);
+  if (pair.route?.error) {
+    roadRouteCache.delete(routeKey(pair.origin, pair.destination));
+    enqueueRoadRoute(pair);
+  }
   if (styleReady) {
     renderMapMarkers(markets);
     renderGapRoute();
   }
-  if (map) {
+  if (pair.route?.coordinates) fitGapRoute(pair);
+  else if (map) {
     const bounds = new maplibregl.LngLatBounds();
     bounds.extend([Number(pair.origin.longitude), Number(pair.origin.latitude)]);
     bounds.extend([Number(pair.destination.longitude), Number(pair.destination.latitude)]);
