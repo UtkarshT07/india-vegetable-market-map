@@ -882,7 +882,7 @@ function renderDetails(market) {
   if (window.matchMedia('(max-width: 980px)').matches) setMobilePanelCollapsed(true);
   card.innerHTML = '<div class="detail-top"><div class="detail-tag"><span class="status-dot"></span>LATEST REPORTED MARKET</div><button class="close-detail" type="button" aria-label="Close details">×</button></div>'
     + '<h2 class="detail-market"></h2><p class="detail-location"></p>'
-    + '<div class="detail-price"><div><span class="detail-label">REPRESENTATIVE MODAL PRICE</span><strong class="detail-price-value"></strong><span class="detail-unit">per kg · unweighted median of reported varieties</span></div><div class="detail-date"></div></div>'
+    + '<div class="detail-price"><div><span class="detail-label">REPRESENTATIVE MODAL PRICE</span><strong class="detail-price-value"></strong><span class="detail-crop"></span><span class="detail-unit">per kg · unweighted median of reported varieties</span></div><div class="detail-date"></div></div>'
     + '<div class="detail-signal"><div class="signal-orb"></div><div><span class="detail-label">14-DAY MARKET SIGNAL</span><strong class="detail-signal-name"></strong><p class="detail-signal-copy"></p></div></div>'
     + '<div class="arrival-metrics"><div><span>Latest arrival</span><strong class="detail-arrival"></strong></div><div><span>Prior 14-day arrival median</span><strong class="detail-arrival-baseline"></strong></div><div><span>Latest weighted price</span><strong class="detail-arrival-price"></strong></div><div><span>Prior 14-day price median</span><strong class="detail-price-baseline"></strong></div></div>'
     + '<div class="trend-chart"><div class="chart-caption"><span>7-day reported modal price</span><strong class="chart-change"></strong></div><svg class="trend-svg" viewBox="0 0 280 52" preserveAspectRatio="none" aria-label="Seven day price trend"></svg><div class="chart-dates"><span class="chart-start"></span><span class="chart-end"></span></div></div>'
@@ -896,6 +896,8 @@ function renderDetails(market) {
   textNode(card, '.detail-market', market.market);
   textNode(card, '.detail-location', (market.district ? market.district + ' · ' : '') + market.state);
   textNode(card, '.detail-price-value', money(market.pricePerKg) + '/kg');
+  const displayedCrop = snapshot?.commodity?.name || commodities.find((item) => Number(item.id) === Number($('commodity').value))?.name || 'Selected crop';
+  textNode(card, '.detail-crop', 'Crop · ' + displayedCrop);
   textNode(card, '.detail-date', 'Report date · ' + dateLabel(snapshot?.latestDate) + '\nFetched at · ' + stampLabel(snapshot?.completedAt));
   textNode(card, '.detail-signal-name', SIGNAL_LABELS[market.assessment] || SIGNAL_LABELS.insufficient);
   textNode(card, '.detail-signal-copy', market.assessmentReason);
@@ -1083,6 +1085,12 @@ async function refreshData({ force = true } = {}) {
     } else {
       const latest = await fetch('/api/last-good').then((response) => response.ok ? response.json() : null).catch(() => null);
       const requested = commodities.find((item) => Number(item.id) === requestedId)?.name || 'this produce';
+      if (snapshot && Number(snapshot.commodity?.id) !== requestedId) {
+        snapshot = null;
+        markets = [];
+        selectedMarket = null;
+        drawMarkets();
+      }
       $('feed-note').textContent = latest && Number(latest.commodity?.id) !== requestedId
         ? 'No saved ' + requested + ' report. The most recent saved report is ' + latest.commodity.name + ' · ' + dateLabel(latest.latestDate) + '; select that crop to view it.'
         : 'No saved report for ' + requested + '. Try Refresh again when the official feed is available.';
@@ -1141,7 +1149,12 @@ function wireControls() {
   $('panel-content').addEventListener('scroll',()=>{if(!$('commodity-picker-popover').hidden)positionCommodityPopover();},{passive:true});
   window.addEventListener('resize',()=>{if(!$('commodity-picker-popover').hidden)positionCommodityPopover();});
   document.addEventListener('keydown',(event)=>{ if(event.key==='Escape'){ $('info-popover').hidden=true; closeDetails(); setCommodityPickerOpen(false); } });
-  $('commodity').addEventListener('change', () => { selectedGapId = null; manualPair = null; closeDetails(); if(styleReady){renderMapMarkers(markets);renderGapRoute();} refreshData({ force: false }); });
+  $('commodity').addEventListener('change', () => {
+    selectedGapId = null; manualPair = null; snapshot = null; markets = []; selectedMarket = null;
+    closeDetails();
+    if (styleReady) { renderMapMarkers(markets); renderGapRoute(); }
+    refreshData({ force: false });
+  });
   $('state').addEventListener('change', () => { drawMarkets(); if(activeView==='seasonal') loadSeasonalData(); });
   $('market-search').addEventListener('input', drawMarkets);
   $('reset-map').addEventListener('click', () => { selectedGapId = null; map?.easeTo({ center: [80.5, 22.7], zoom: 4.35, duration: 600 }); closeDetails(); });

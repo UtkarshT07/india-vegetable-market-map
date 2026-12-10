@@ -200,6 +200,7 @@ select option, select optgroup { background: #101718; color: var(--text); }
 .detail-price > div:first-child { display: flex; flex-direction: column; gap: 4px; }
 .detail-label { color: var(--soft); font-size: 8px; font-weight: 700; letter-spacing: .12em; }
 .detail-price-value { font: 500 25px 'Manrope', sans-serif; color: #f2d189; letter-spacing: -.04em; }
+.detail-crop { color: #e5ece5; font-size: 9px; font-weight: 600; }
 .detail-unit { color: var(--muted); font-size: 8px; }
 .detail-date { white-space: pre-line; color: var(--muted); font-size: 9px; line-height: 1.6; text-align: right; }
 .detail-signal { display: flex; align-items: flex-start; gap: 11px; margin-top: 12px; padding: 12px; border: 1px solid rgba(226,236,230,.09); border-radius: 12px; background: rgba(255,255,255,.03); }
