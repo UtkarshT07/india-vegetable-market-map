@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0b1112" />
   <meta name="description" content="Explore official daily fruit and vegetable mandi prices and arrivals across India, with evidence gaps shown clearly." />
   <title>Mandi Signal — India fresh produce markets</title>
@@ -20,7 +20,12 @@
     <button id="refresh" class="refresh-btn" type="button"><span class="refresh-icon">↻</span><span>Refresh data</span></button>
   </header>
 
-  <aside class="panel left-panel" aria-label="Map filters">
+  <aside id="filter-panel" class="panel left-panel" aria-label="Map filters">
+    <button id="mobile-panel-toggle" class="mobile-panel-toggle" type="button" aria-controls="signal-view gap-view" aria-expanded="true">
+      <span class="mobile-panel-grip" aria-hidden="true"></span>
+      <span class="mobile-panel-toggle-label">Filters, signals &amp; gaps</span>
+      <span class="mobile-panel-chevron" aria-hidden="true">⌄</span>
+    </button>
     <div class="panel-title-row"><div><span class="eyebrow">NATIONAL MARKET PULSE</span><h1>Find the pressure points.</h1><p class="feed-inline" id="feed-note">Daily report loads when the map opens</p></div><span class="india-badge">INDIA</span></div>
     <label class="field-label" for="commodity">Produce</label>
     <div class="select-wrap"><select id="commodity" aria-label="Select a fruit or vegetable"></select><span>⌄</span></div>

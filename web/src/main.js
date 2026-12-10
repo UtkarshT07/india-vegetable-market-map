@@ -171,6 +171,10 @@ function makeMap() {
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 20, 7, 32, 11, 44],
       'circle-color': signalColor, 'circle-opacity': 0.58, 'circle-blur': 0.48,
     } });
+    map.addLayer({ id: 'market-hit-target', type: 'circle', source: 'market-data', paint: {
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 13, 7, 17, 11, 21],
+      'circle-color': '#ffffff', 'circle-opacity': 0.001,
+    } });
     map.addLayer({ id: 'market-dots', type: 'circle', source: 'market-data', paint: {
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 3.5, 7, 5.5, 11, 8],
       'circle-color': signalColor,
@@ -190,12 +194,12 @@ function makeMap() {
       filter: ['==', ['get', 'selected'], true], layout: { ...labelLayout, 'text-allow-overlap': true }, paint: {
         'text-color': '#f4f0e6', 'text-halo-color': 'rgba(8,13,14,.94)', 'text-halo-width': 1.4,
       } });
-    map.on('click', 'market-dots', (event) => {
+    map.on('click', 'market-hit-target', (event) => {
       const feature = event.features?.[0];
       if (feature) selectMarket(Number(feature.properties.marketId), true);
     });
-    map.on('mouseenter', 'market-dots', () => { map.getCanvas().style.cursor = 'pointer'; });
-    map.on('mouseleave', 'market-dots', () => { map.getCanvas().style.cursor = ''; });
+    map.on('mouseenter', 'market-hit-target', () => { map.getCanvas().style.cursor = 'pointer'; });
+    map.on('mouseleave', 'market-hit-target', () => { map.getCanvas().style.cursor = ''; });
     drawMarkets();
   });
   window.addEventListener('resize', () => map?.resize());
@@ -504,6 +508,7 @@ function renderDetails(market) {
   const card = $('detail-card');
   card.hidden = false;
   document.body.classList.add('has-detail');
+  if (window.matchMedia('(max-width: 980px)').matches) setMobilePanelCollapsed(true);
   card.innerHTML = '<div class="detail-top"><div class="detail-tag"><span class="status-dot"></span>LATEST REPORTED MARKET</div><button class="close-detail" type="button" aria-label="Close details">×</button></div>'
     + '<h2 class="detail-market"></h2><p class="detail-location"></p>'
     + '<div class="detail-price"><div><span class="detail-label">REPRESENTATIVE MODAL PRICE</span><strong class="detail-price-value"></strong><span class="detail-unit">per kg · unweighted median of reported varieties</span></div><div class="detail-date"></div></div>'
@@ -585,6 +590,15 @@ function closeDetails() {
   document.body.classList.remove('has-detail');
   $('detail-card').hidden = true;
   drawMarkets();
+}
+
+function setMobilePanelCollapsed(collapsed) {
+  const isMobile = window.matchMedia('(max-width: 980px)').matches;
+  document.body.classList.toggle('panel-collapsed', isMobile && collapsed);
+  const toggle = $('mobile-panel-toggle');
+  toggle.setAttribute('aria-expanded', String(!isMobile || !collapsed));
+  toggle.querySelector('.mobile-panel-toggle-label').textContent =
+    isMobile && !collapsed ? 'Hide filters and markets' : 'Filters, signals & gaps';
 }
 
 function populateFilters() {
@@ -699,6 +713,12 @@ function monitorTrendUpdate(commodityId, startedAt) {
 }
 
 function wireControls() {
+  const mobilePanelQuery = window.matchMedia('(max-width: 980px)');
+  setMobilePanelCollapsed(mobilePanelQuery.matches);
+  mobilePanelQuery.addEventListener('change', (event) => setMobilePanelCollapsed(event.matches));
+  $('mobile-panel-toggle').addEventListener('click', () => {
+    setMobilePanelCollapsed(!document.body.classList.contains('panel-collapsed'));
+  });
   $('refresh').addEventListener('click', () => refreshData({ force: true }));
   $('commodity').addEventListener('change', () => { selectedGapId = null; closeDetails(); refreshData({ force: false }); });
   $('state').addEventListener('change', drawMarkets);
