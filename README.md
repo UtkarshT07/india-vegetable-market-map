@@ -1,4 +1,4 @@
-# Mandi Signal
+# HarvestLink
 
 An interactive India map for exploring daily fruit and vegetable mandi prices and reported arrivals. Market pins use official AGMARKNET profile coordinates. Prices come from the Government of India Open Government Data feed generated through AGMARKNET; market-day arrivals and an arrival-weighted modal price come from AGMARKNET's market details dashboard.
 

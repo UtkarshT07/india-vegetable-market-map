@@ -566,7 +566,7 @@ export default handler;
 if (!process.env.VERCEL) {
   const server = createServer(handler);
   server.listen(PORT, HOST, () => {
-    console.log('India Mandi Signal is running on ' + HOST + ':' + PORT);
+    console.log('HarvestLink is running on ' + HOST + ':' + PORT);
     console.log('Market price API refreshes only when the page opens or Refresh is pressed.');
   });
 }
