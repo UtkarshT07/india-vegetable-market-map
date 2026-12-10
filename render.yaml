@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: india-vegetable-market-map
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: HOST
+        value: 0.0.0.0

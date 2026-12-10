@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1112" />
+  <meta name="description" content="Explore official daily fruit and vegetable mandi prices and arrivals across India, with evidence gaps shown clearly." />
+  <title>Mandi Signal — India fresh produce markets</title>
+  <link href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css" rel="stylesheet" />
+  <link href="/src/style.css?v=20261210e" rel="stylesheet" />
+</head>
+<body>
+  <div id="map" aria-label="Interactive map of featured fruit and vegetable markets in India"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Mandi Signal home">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.8 4.3c-5.4-.3-9.2 1.1-11.1 4-1.2 1.8-.9 4 .5 5.4 1.4 1.3 3.5 1.5 5.2.3 2.9-2 4.7-5.4 5.4-9.7ZM4.2 20c2.7-5.9 6.2-9.2 11.2-12"/></svg></span>
+      <span><strong>Mandi Signal</strong><small>India fresh produce markets</small></span>
+    </a>
+    <div class="top-status"><span class="live-dot"></span><span id="top-status-text">Connecting to official market data</span></div>
+    <button id="refresh" class="refresh-btn" type="button"><span class="refresh-icon">↻</span><span>Refresh data</span></button>
+  </header>
+
+  <aside class="panel left-panel" aria-label="Map filters">
+    <div class="panel-title-row"><div><span class="eyebrow">NATIONAL MARKET PULSE</span><h1>Find the pressure points.</h1><p class="feed-inline" id="feed-note">Daily report loads when the map opens</p></div><span class="india-badge">INDIA</span></div>
+    <label class="field-label" for="commodity">Produce</label>
+    <div class="select-wrap"><select id="commodity" aria-label="Select a fruit or vegetable"></select><span>⌄</span></div>
+    <div class="filter-row">
+      <div class="filter-col"><label class="field-label" for="state">State / UT</label><div class="select-wrap"><select id="state"><option value="all">All India</option></select><span>⌄</span></div></div>
+      <button id="reset-map" class="icon-reset" type="button" title="Fit India view" aria-label="Fit India view">⌖</button>
+    </div>
+    <div class="section-rule"></div>
+    <div class="section-head"><div><span class="eyebrow">MARKET INTELLIGENCE</span><p class="subheading">Signals and nearby price gaps</p></div><button class="info-button" id="signal-info" type="button" aria-label="How to read this signal">i</button></div>
+    <div class="view-tabs" role="tablist" aria-label="Market views">
+      <button id="signals-tab" class="view-tab active" type="button" role="tab" aria-selected="true" aria-controls="signal-view">Market signals</button>
+      <button id="gaps-tab" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="gap-view">Market gaps <span id="gap-tab-count" class="tab-count">0</span></button>
+    </div>
+    <div id="signal-view" class="tab-view" role="tabpanel" aria-labelledby="signals-tab">
+    <div class="signal-filters" id="signal-filters">
+      <button data-signal="all" class="signal-chip active" type="button">All <span class="chip-count">0</span></button>
+      <button data-signal="surplus" class="signal-chip" type="button" title="Arrivals above the recent same-market median with falling weighted price"><i class="swatch surplus"></i>Surplus <span class="chip-count">0</span></button>
+      <button data-signal="tight" class="signal-chip" type="button" title="Arrivals below the recent same-market median with rising weighted price"><i class="swatch tight"></i>Tight supply <span class="chip-count">0</span></button>
+      <button data-signal="demand" class="signal-chip" type="button" title="Rising weighted price while arrivals hold near or above the recent baseline; a proxy, not measured demand"><i class="swatch demand"></i>Demand · proxy <span class="chip-count">0</span></button>
+      <button data-signal="mixed" class="signal-chip" type="button" title="Arrival and price movements do not support a clear direction"><i class="swatch mixed"></i>Mixed <span class="chip-count">0</span></button>
+      <button data-signal="balanced" class="signal-chip" type="button" title="No strong short-term movement against the recent baseline"><i class="swatch balanced"></i>Balanced <span class="chip-count">0</span></button>
+      <button data-signal="insufficient" class="signal-chip" type="button"><i class="swatch unknown"></i>Evidence needed <span class="chip-count">0</span></button>
+    </div>
+    <p class="signal-note">Signals compare each market with its own recent arrivals and weighted price. Demand is an indicative proxy; missing arrivals are unknown, never zero.</p>
+    <div class="section-rule"></div>
+    <label class="search-markets"><span>⌕</span><input id="market-search" type="search" placeholder="Find a market, district or state" autocomplete="off"></label>
+    <div class="market-list-head"><div><span class="eyebrow">FEATURED MARKETS</span><span id="market-count" class="count-pill">—</span></div><button id="sort-markets" class="sort-button" type="button">Largest price move <span>⌄</span></button></div>
+    <div id="market-list" class="market-list" aria-live="polite"><div class="list-loading"><span class="loader"></span>Loading reported prices</div></div>
+    <div class="source-foot">
+      <span class="source-check">✓</span>
+      <span>Daily weighted market prices and arrivals from <a href="https://agmarknet.gov.in/" target="_blank" rel="noreferrer">AGMARKNET</a>. Signals are indicative; demand is a price-and-arrival proxy, not a direct measure of buyer transactions.</span>
+    </div>
+    </div>
+    <div id="gap-view" class="tab-view gap-view" role="tabpanel" aria-labelledby="gaps-tab" hidden>
+      <div class="gap-title-row"><div><span class="eyebrow">POTENTIAL MARKET CONNECTIONS</span><p class="gap-subheading">Pair supply with higher-price pressure</p></div><div class="gap-title-actions"><span id="gap-count" class="count-pill">0 pairs</span><button id="gap-fit-map" class="gap-fit-map" type="button" title="Fit selected pair or India view" aria-label="Fit selected pair or India view">⌖</button></div></div>
+      <p id="gap-intro" class="gap-intro">Same crop and report date. Sources need a surplus signal; destinations need a higher price plus tight-supply or demand-pressure evidence.</p>
+      <label class="gap-radius-label" for="gap-radius">Show pairs within</label>
+      <div class="select-wrap gap-radius-wrap"><select id="gap-radius" aria-label="Maximum straight-line distance">
+        <option value="150">150 km straight-line</option>
+        <option value="300">300 km straight-line</option>
+        <option value="500">500 km straight-line</option>
+        <option value="750" selected>750 km straight-line</option>
+        <option value="1000">1,000 km straight-line</option>
+        <option value="100000">India-wide</option>
+      </select><span>⌄</span></div>
+      <div id="gap-list" class="gap-list" aria-live="polite"><div class="empty-state">Waiting for the latest crop report.</div></div>
+      <p class="gap-caveat">Price edge and pressure evidence are separate. Demand is a proxy, not measured trade; arrivals are total mandi inflow, not confirmed transferable stock. Price gaps exclude freight, fees, spoilage and handling.</p>
+    </div>
+  </aside>
+
+  <section id="detail-card" class="detail-card" hidden aria-live="polite"></section>
+  <div class="map-legend"><span class="eyebrow">14-DAY MARKET SIGNAL</span><div><i class="swatch surplus"></i>Surplus</div><div><i class="swatch tight"></i>Tight</div><div><i class="swatch demand"></i>Demand proxy</div><div><i class="swatch mixed"></i>Mixed</div><div><i class="swatch unknown"></i>Evidence needed</div></div>
+  <div class="map-controls">
+    <button id="zoom-in" aria-label="Zoom in" type="button">+</button><button id="zoom-out" aria-label="Zoom out" type="button">−</button>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="info-popover" class="info-popover" hidden><button class="popover-close" type="button" aria-label="Close">×</button><strong>How to read these signals</strong><p>The app compares the latest reported arrival and arrival-weighted modal price with the same market and crop's previous 14 calendar days. A baseline needs at least 4 earlier arrival reports spanning 7 days. Surplus and tight-supply signals require arrival and price movement to agree.</p><p><b>Market gaps</b> match same-crop, same-date source markets with a surplus signal to nearby higher-price markets with tight-supply or demand-pressure evidence. Each card shows the cross-market price edge and both markets' local arrival/price movements.</p><p><b>Demand · proxy</b> means weighted price rose at least 6% while arrivals were no more than 15% below the recent median. It does not measure buyer orders or traded volume. Arrival totals are not confirmed shippable stock; price edges exclude freight, fees, spoilage and handling. Seasonal production, harvest calendars, weather, transport and verified news are not yet joined. e-NAM's published trading details include traded quantity where reported, but that feed is not currently connected.</p></div>
+  <script type="module" src="/src/main.js?v=20261210f"></script>
+</body>
+</html>

@@ -1,0 +1,1012 @@
+{
+  "generatedAt": "2026-12-09T19:29:26.117Z",
+  "fruitCount": 68,
+  "vegetableCount": 133,
+  "commodities": [
+    {
+      "id": 455,
+      "name": "Aloe Vera",
+      "group": "Vegetable"
+    },
+    {
+      "id": 138,
+      "name": "Alsandikai",
+      "group": "Vegetable"
+    },
+    {
+      "id": 72,
+      "name": "Amaranthus",
+      "group": "Vegetable"
+    },
+    {
+      "id": 456,
+      "name": "Ambat Chuka",
+      "group": "Vegetable"
+    },
+    {
+      "id": 572,
+      "name": "Ambrette Seed/Muskmallow",
+      "group": "Fruit"
+    },
+    {
+      "id": 303,
+      "name": "Amla(Nelli Kai)",
+      "group": "Fruit"
+    },
+    {
+      "id": 348,
+      "name": "Amranthas Red",
+      "group": "Vegetable"
+    },
+    {
+      "id": 17,
+      "name": "Apple",
+      "group": "Fruit"
+    },
+    {
+      "id": 276,
+      "name": "Apricot(Jardalu/Khumani)",
+      "group": "Fruit"
+    },
+    {
+      "id": 457,
+      "name": "Arrowroot",
+      "group": "Vegetable"
+    },
+    {
+      "id": 69,
+      "name": "Ashgourd",
+      "group": "Vegetable"
+    },
+    {
+      "id": 458,
+      "name": "Avocado",
+      "group": "Fruit"
+    },
+    {
+      "id": 459,
+      "name": "Baby Corn",
+      "group": "Vegetable"
+    },
+    {
+      "id": 347,
+      "name": "Bael",
+      "group": "Fruit"
+    },
+    {
+      "id": 420,
+      "name": "Bajji chilli",
+      "group": "Vegetable"
+    },
+    {
+      "id": 228,
+      "name": "Balekai",
+      "group": "Vegetable"
+    },
+    {
+      "id": 460,
+      "name": "Bamboo Shoot",
+      "group": "Vegetable"
+    },
+    {
+      "id": 19,
+      "name": "Banana",
+      "group": "Fruit"
+    },
+    {
+      "id": 76,
+      "name": "Banana - Green",
+      "group": "Vegetable"
+    },
+    {
+      "id": 412,
+      "name": "Banana flower",
+      "group": "Vegetable"
+    },
+    {
+      "id": 414,
+      "name": "Banana Leaf",
+      "group": "Vegetable"
+    },
+    {
+      "id": 413,
+      "name": "Banana stem",
+      "group": "Vegetable"
+    },
+    {
+      "id": 129,
+      "name": "Beetroot",
+      "group": "Vegetable"
+    },
+    {
+      "id": 304,
+      "name": "Ber(Zizyphus/Borehannu)",
+      "group": "Fruit"
+    },
+    {
+      "id": 71,
+      "name": "Bhindi(Ladies Finger)",
+      "group": "Vegetable"
+    },
+    {
+      "id": 462,
+      "name": "Bilimbi",
+      "group": "Fruit"
+    },
+    {
+      "id": 47,
+      "name": "Binoula",
+      "group": "Vegetable"
+    },
+    {
+      "id": 67,
+      "name": "Bitter gourd",
+      "group": "Vegetable"
+    },
+    {
+      "id": 463,
+      "name": "Black Currant",
+      "group": "Fruit"
+    },
+    {
+      "id": 464,
+      "name": "Blueberry",
+      "group": "Fruit"
+    },
+    {
+      "id": 159,
+      "name": "Borehannu",
+      "group": "Fruit"
+    },
+    {
+      "id": 68,
+      "name": "Bottle gourd",
+      "group": "Vegetable"
+    },
+    {
+      "id": 426,
+      "name": "Bread Fruit",
+      "group": "Fruit"
+    },
+    {
+      "id": 32,
+      "name": "Brinjal",
+      "group": "Vegetable"
+    },
+    {
+      "id": 416,
+      "name": "Brocoli",
+      "group": "Vegetable"
+    },
+    {
+      "id": 126,
+      "name": "Cabbage",
+      "group": "Vegetable"
+    },
+    {
+      "id": 136,
+      "name": "Capsicum",
+      "group": "Vegetable"
+    },
+    {
+      "id": 466,
+      "name": "Carissa(Karvand)",
+      "group": "Fruit"
+    },
+    {
+      "id": 125,
+      "name": "Carrot",
+      "group": "Vegetable"
+    },
+    {
+      "id": 31,
+      "name": "Cauliflower",
+      "group": "Vegetable"
+    },
+    {
+      "id": 158,
+      "name": "Chakotha",
+      "group": "Fruit"
+    },
+    {
+      "id": 141,
+      "name": "Chapparad Avare",
+      "group": "Vegetable"
+    },
+    {
+      "id": 278,
+      "name": "Cherry",
+      "group": "Fruit"
+    },
+    {
+      "id": 468,
+      "name": "Chhappan Kaddu",
+      "group": "Vegetable"
+    },
+    {
+      "id": 58,
+      "name": "Chikoos(Sapota)",
+      "group": "Fruit"
+    },
+    {
+      "id": 74,
+      "name": "Chilly Capsicum",
+      "group": "Vegetable"
+    },
+    {
+      "id": 139,
+      "name": "Chow Chow",
+      "group": "Vegetable"
+    },
+    {
+      "id": 66,
+      "name": "Cluster beans",
+      "group": "Vegetable"
+    },
+    {
+      "id": 269,
+      "name": "Colacasia",
+      "group": "Vegetable"
+    },
+    {
+      "id": 39,
+      "name": "Coriander(Leaves)",
+      "group": "Vegetable"
+    },
+    {
+      "id": 75,
+      "name": "Cowpea(Veg)",
+      "group": "Vegetable"
+    },
+    {
+      "id": 131,
+      "name": "Cucumbar(Kheera)",
+      "group": "Vegetable"
+    },
+    {
+      "id": 415,
+      "name": "Curry Leaf",
+      "group": "Vegetable"
+    },
+    {
+      "id": 300,
+      "name": "Custard Apple(Sharifa)",
+      "group": "Fruit"
+    },
+    {
+      "id": 421,
+      "name": "Double Beans",
+      "group": "Vegetable"
+    },
+    {
+      "id": 424,
+      "name": "Dragon fruit",
+      "group": "Fruit"
+    },
+    {
+      "id": 140,
+      "name": "Drumstick",
+      "group": "Vegetable"
+    },
+    {
+      "id": 135,
+      "name": "Duster Beans",
+      "group": "Vegetable"
+    },
+    {
+      "id": 247,
+      "name": "Elephant Yam(Suran)/Amorphophallus",
+      "group": "Vegetable"
+    },
+    {
+      "id": 474,
+      "name": "Field Bean(Anumulu)",
+      "group": "Vegetable"
+    },
+    {
+      "id": 53,
+      "name": "Field Pea",
+      "group": "Vegetable"
+    },
+    {
+      "id": 249,
+      "name": "French Beans(Frasbean)",
+      "group": "Vegetable"
+    },
+    {
+      "id": 298,
+      "name": "Galgal(Lemon)",
+      "group": "Vegetable"
+    },
+    {
+      "id": 477,
+      "name": "Garcinia",
+      "group": "Fruit"
+    },
+    {
+      "id": 25,
+      "name": "Garlic",
+      "group": "Vegetable"
+    },
+    {
+      "id": 479,
+      "name": "Gherkin",
+      "group": "Vegetable"
+    },
+    {
+      "id": 568,
+      "name": "Gholbhaji",
+      "group": "Vegetable"
+    },
+    {
+      "id": 480,
+      "name": "Ghost Pepper(King Chilli)",
+      "group": "Vegetable"
+    },
+    {
+      "id": 87,
+      "name": "Ginger(Green)",
+      "group": "Vegetable"
+    },
+    {
+      "id": 423,
+      "name": "Goose berry(Nellikkai)",
+      "group": "Fruit"
+    },
+    {
+      "id": 482,
+      "name": "Goosefoot",
+      "group": "Vegetable"
+    },
+    {
+      "id": 306,
+      "name": "Gram Raw(Chholia)",
+      "group": "Vegetable"
+    },
+    {
+      "id": 22,
+      "name": "Grapes",
+      "group": "Fruit"
+    },
+    {
+      "id": 137,
+      "name": "Green Avare(W)",
+      "group": "Vegetable"
+    },
+    {
+      "id": 73,
+      "name": "Green Chilli",
+      "group": "Vegetable"
+    },
+    {
+      "id": 484,
+      "name": "Grey Fruit",
+      "group": "Fruit"
+    },
+    {
+      "id": 263,
+      "name": "Groundnut pods(raw)",
+      "group": "Vegetable"
+    },
+    {
+      "id": 62,
+      "name": "Guar",
+      "group": "Vegetable"
+    },
+    {
+      "id": 156,
+      "name": "Guava",
+      "group": "Fruit"
+    },
+    {
+      "id": 486,
+      "name": "Hog Plum",
+      "group": "Fruit"
+    },
+    {
+      "id": 250,
+      "name": "Indian Beans(Seam)",
+      "group": "Vegetable"
+    },
+    {
+      "id": 292,
+      "name": "Indian Colza(Sarson)",
+      "group": "Vegetable"
+    },
+    {
+      "id": 487,
+      "name": "Indian Sherbet Berry(Phalsa)",
+      "group": "Fruit"
+    },
+    {
+      "id": 153,
+      "name": "Jack Fruit(Ripe)",
+      "group": "Fruit"
+    },
+    {
+      "id": 489,
+      "name": "Jackfruit Seed",
+      "group": "Vegetable"
+    },
+    {
+      "id": 556,
+      "name": "Jackfruit(Green/Raw/Unripe)",
+      "group": "Vegetable"
+    },
+    {
+      "id": 147,
+      "name": "Jamamkhan",
+      "group": "Vegetable"
+    },
+    {
+      "id": 155,
+      "name": "Jamun(Narale Hannu)",
+      "group": "Fruit"
+    },
+    {
+      "id": 157,
+      "name": "Karbuja(Musk Melon)",
+      "group": "Fruit"
+    },
+    {
+      "id": 443,
+      "name": "Khirni",
+      "group": "Fruit"
+    },
+    {
+      "id": 284,
+      "name": "Kinnow",
+      "group": "Fruit"
+    },
+    {
+      "id": 492,
+      "name": "Kiwi Fruit",
+      "group": "Fruit"
+    },
+    {
+      "id": 149,
+      "name": "Knool Khol",
+      "group": "Vegetable"
+    },
+    {
+      "id": 127,
+      "name": "Ladies Finger",
+      "group": "Vegetable"
+    },
+    {
+      "id": 143,
+      "name": "Leafy Vegetable",
+      "group": "Vegetable"
+    },
+    {
+      "id": 495,
+      "name": "Leek",
+      "group": "Vegetable"
+    },
+    {
+      "id": 261,
+      "name": "Lemon",
+      "group": "Vegetable"
+    },
+    {
+      "id": 497,
+      "name": "Lesser Yam",
+      "group": "Vegetable"
+    },
+    {
+      "id": 607,
+      "name": "Letuce",
+      "group": "Vegetable"
+    },
+    {
+      "id": 151,
+      "name": "Lime",
+      "group": "Fruit"
+    },
+    {
+      "id": 299,
+      "name": "Litchi",
+      "group": "Fruit"
+    },
+    {
+      "id": 253,
+      "name": "Little gourd(Kundru)",
+      "group": "Vegetable"
+    },
+    {
+      "id": 255,
+      "name": "Long Melon(Kakri)",
+      "group": "Vegetable"
+    },
+    {
+      "id": 287,
+      "name": "Lotus Sticks",
+      "group": "Vegetable"
+    },
+    {
+      "id": 285,
+      "name": "Lukad",
+      "group": "Fruit"
+    },
+    {
+      "id": 20,
+      "name": "Mango",
+      "group": "Fruit"
+    },
+    {
+      "id": 144,
+      "name": "Mango(Raw-Ripe)",
+      "group": "Vegetable"
+    },
+    {
+      "id": 499,
+      "name": "Mangosteen",
+      "group": "Fruit"
+    },
+    {
+      "id": 152,
+      "name": "Marasebu",
+      "group": "Fruit"
+    },
+    {
+      "id": 500,
+      "name": "Meal Maker (Soya Chunks)",
+      "group": "Vegetable"
+    },
+    {
+      "id": 558,
+      "name": "Mentha(Mint)",
+      "group": "Vegetable"
+    },
+    {
+      "id": 42,
+      "name": "Methi(Leaves)",
+      "group": "Vegetable"
+    },
+    {
+      "id": 307,
+      "name": "Mint(Pudina)",
+      "group": "Vegetable"
+    },
+    {
+      "id": 64,
+      "name": "Mousambi(Sweet Lime)",
+      "group": "Fruit"
+    },
+    {
+      "id": 502,
+      "name": "Mulberry",
+      "group": "Fruit"
+    },
+    {
+      "id": 288,
+      "name": "Mushroom",
+      "group": "Vegetable"
+    },
+    {
+      "id": 181,
+      "name": "Nearle Hannu",
+      "group": "Fruit"
+    },
+    {
+      "id": 182,
+      "name": "Nelli Kai",
+      "group": "Fruit"
+    },
+    {
+      "id": 23,
+      "name": "Onion",
+      "group": "Vegetable"
+    },
+    {
+      "id": 305,
+      "name": "Onion Green",
+      "group": "Vegetable"
+    },
+    {
+      "id": 18,
+      "name": "Orange",
+      "group": "Fruit"
+    },
+    {
+      "id": 349,
+      "name": "Other green and fresh vegetables",
+      "group": "Vegetable"
+    },
+    {
+      "id": 59,
+      "name": "Papaya",
+      "group": "Fruit"
+    },
+    {
+      "id": 264,
+      "name": "Papaya(Raw)",
+      "group": "Vegetable"
+    },
+    {
+      "id": 504,
+      "name": "Passion Fruit",
+      "group": "Fruit"
+    },
+    {
+      "id": 259,
+      "name": "Pea Pod/Pea Cod/हरी मटर",
+      "group": "Vegetable"
+    },
+    {
+      "id": 281,
+      "name": "Peach",
+      "group": "Fruit"
+    },
+    {
+      "id": 280,
+      "name": "Pear(Marasebu)",
+      "group": "Fruit"
+    },
+    {
+      "id": 146,
+      "name": "Peas Wet",
+      "group": "Vegetable"
+    },
+    {
+      "id": 252,
+      "name": "Pegeon Pea(Arhar Fali)",
+      "group": "Vegetable"
+    },
+    {
+      "id": 418,
+      "name": "Perandai",
+      "group": "Vegetable"
+    },
+    {
+      "id": 277,
+      "name": "Persimon(Japani Fal)",
+      "group": "Fruit"
+    },
+    {
+      "id": 505,
+      "name": "Phuee(Leafy Veg)",
+      "group": "Vegetable"
+    },
+    {
+      "id": 21,
+      "name": "Pineapple",
+      "group": "Fruit"
+    },
+    {
+      "id": 279,
+      "name": "Plum",
+      "group": "Fruit"
+    },
+    {
+      "id": 254,
+      "name": "Pointed gourd(Parval)",
+      "group": "Vegetable"
+    },
+    {
+      "id": 509,
+      "name": "Pokcha Leafy Veg",
+      "group": "Vegetable"
+    },
+    {
+      "id": 160,
+      "name": "Pomegranate",
+      "group": "Fruit"
+    },
+    {
+      "id": 615,
+      "name": "Pomelo",
+      "group": "Fruit"
+    },
+    {
+      "id": 24,
+      "name": "Potato",
+      "group": "Vegetable"
+    },
+    {
+      "id": 70,
+      "name": "Pumpkin",
+      "group": "Vegetable"
+    },
+    {
+      "id": 512,
+      "name": "Purslane",
+      "group": "Vegetable"
+    },
+    {
+      "id": 513,
+      "name": "Quince(Nakh)",
+      "group": "Fruit"
+    },
+    {
+      "id": 133,
+      "name": "Raddish",
+      "group": "Vegetable"
+    },
+    {
+      "id": 514,
+      "name": "Rambutan",
+      "group": "Fruit"
+    },
+    {
+      "id": 447,
+      "name": "Ramphal",
+      "group": "Fruit"
+    },
+    {
+      "id": 258,
+      "name": "Rat Tail Radish(Mogari)",
+      "group": "Vegetable"
+    },
+    {
+      "id": 422,
+      "name": "Red Cabbage",
+      "group": "Vegetable"
+    },
+    {
+      "id": 516,
+      "name": "Red Gourd",
+      "group": "Vegetable"
+    },
+    {
+      "id": 517,
+      "name": "Ribbed Celery",
+      "group": "Vegetable"
+    },
+    {
+      "id": 519,
+      "name": "Ridge Gourd(Permal/Hybrid Gourd)",
+      "group": "Vegetable"
+    },
+    {
+      "id": 132,
+      "name": "Ridgeguard(Tori)",
+      "group": "Vegetable"
+    },
+    {
+      "id": 520,
+      "name": "Round Chilli",
+      "group": "Vegetable"
+    },
+    {
+      "id": 257,
+      "name": "Round gourd",
+      "group": "Vegetable"
+    },
+    {
+      "id": 579,
+      "name": "Salad",
+      "group": "Vegetable"
+    },
+    {
+      "id": 230,
+      "name": "Season Leaves",
+      "group": "Vegetable"
+    },
+    {
+      "id": 148,
+      "name": "Seemebadnekai",
+      "group": "Vegetable"
+    },
+    {
+      "id": 162,
+      "name": "Seetapal",
+      "group": "Fruit"
+    },
+    {
+      "id": 523,
+      "name": "Sem",
+      "group": "Vegetable"
+    },
+    {
+      "id": 154,
+      "name": "Siddota",
+      "group": "Fruit"
+    },
+    {
+      "id": 419,
+      "name": "Siru Kizhagu",
+      "group": "Vegetable"
+    },
+    {
+      "id": 128,
+      "name": "Snakeguard",
+      "group": "Vegetable"
+    },
+    {
+      "id": 526,
+      "name": "Snow Mountain Garlic",
+      "group": "Vegetable"
+    },
+    {
+      "id": 609,
+      "name": "Sohphi",
+      "group": "Fruit"
+    },
+    {
+      "id": 608,
+      "name": "Sohsang",
+      "group": "Fruit"
+    },
+    {
+      "id": 527,
+      "name": "Soursop",
+      "group": "Fruit"
+    },
+    {
+      "id": 290,
+      "name": "Spinach",
+      "group": "Vegetable"
+    },
+    {
+      "id": 256,
+      "name": "Spiny Gourd / Kartali(Kantola)\n",
+      "group": "Vegetable"
+    },
+    {
+      "id": 262,
+      "name": "Sponge gourd",
+      "group": "Vegetable"
+    },
+    {
+      "id": 282,
+      "name": "Squash(Chappal Kadoo)",
+      "group": "Vegetable"
+    },
+    {
+      "id": 528,
+      "name": "Star Fruit(Kamraikh)",
+      "group": "Fruit"
+    },
+    {
+      "id": 529,
+      "name": "Strawberry",
+      "group": "Fruit"
+    },
+    {
+      "id": 530,
+      "name": "Sugar Snap Peas",
+      "group": "Vegetable"
+    },
+    {
+      "id": 417,
+      "name": "Sundaikai",
+      "group": "Vegetable"
+    },
+    {
+      "id": 251,
+      "name": "Surat Beans(Papadi)",
+      "group": "Vegetable"
+    },
+    {
+      "id": 150,
+      "name": "Suvarna Gadde",
+      "group": "Vegetable"
+    },
+    {
+      "id": 531,
+      "name": "Swan Phali(Flat Bean)",
+      "group": "Vegetable"
+    },
+    {
+      "id": 124,
+      "name": "Sweet Potato",
+      "group": "Vegetable"
+    },
+    {
+      "id": 145,
+      "name": "Sweet Pumpkin",
+      "group": "Vegetable"
+    },
+    {
+      "id": 535,
+      "name": "Sweet Saag",
+      "group": "Vegetable"
+    },
+    {
+      "id": 85,
+      "name": "Tapioca",
+      "group": "Vegetable"
+    },
+    {
+      "id": 537,
+      "name": "Taro (Arvi) Leaves",
+      "group": "Vegetable"
+    },
+    {
+      "id": 538,
+      "name": "Taro (Arvi) Stem",
+      "group": "Vegetable"
+    },
+    {
+      "id": 161,
+      "name": "Tender Coconut",
+      "group": "Fruit"
+    },
+    {
+      "id": 142,
+      "name": "Thogrikai",
+      "group": "Vegetable"
+    },
+    {
+      "id": 134,
+      "name": "Thondekai",
+      "group": "Vegetable"
+    },
+    {
+      "id": 297,
+      "name": "Tinda",
+      "group": "Vegetable"
+    },
+    {
+      "id": 65,
+      "name": "Tomato",
+      "group": "Vegetable"
+    },
+    {
+      "id": 260,
+      "name": "Turmeric(raw)",
+      "group": "Vegetable"
+    },
+    {
+      "id": 289,
+      "name": "Turnip",
+      "group": "Vegetable"
+    },
+    {
+      "id": 425,
+      "name": "Water Apple",
+      "group": "Fruit"
+    },
+    {
+      "id": 60,
+      "name": "Water Melon",
+      "group": "Fruit"
+    },
+    {
+      "id": 130,
+      "name": "White Pumpkin",
+      "group": "Vegetable"
+    },
+    {
+      "id": 542,
+      "name": "Wild Cucumber",
+      "group": "Vegetable"
+    },
+    {
+      "id": 543,
+      "name": "Wild Garlic / Shoots",
+      "group": "Vegetable"
+    },
+    {
+      "id": 427,
+      "name": "Wild lemon",
+      "group": "Fruit"
+    },
+    {
+      "id": 544,
+      "name": "Wild Melon",
+      "group": "Fruit"
+    },
+    {
+      "id": 545,
+      "name": "Wild Spinach",
+      "group": "Vegetable"
+    },
+    {
+      "id": 428,
+      "name": "Wood Apple",
+      "group": "Fruit"
+    },
+    {
+      "id": 546,
+      "name": "Yam Bean / Mexican Turnip(Bankla)",
+      "group": "Vegetable"
+    },
+    {
+      "id": 248,
+      "name": "Yam(Ratalu)",
+      "group": "Vegetable"
+    }
+  ]
+}
