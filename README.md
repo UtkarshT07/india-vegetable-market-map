@@ -15,6 +15,13 @@ An interactive India map for exploring daily fruit and vegetable mandi prices an
 
 ## Host the app
 
+### Vercel Hobby
+
+Import the public GitHub repository into Vercel and keep the project root at the repository root. The checked-in `vercel.json` routes the site and API through a Node.js Function and bundles the `web/` assets with it. Choose the free Hobby plan; no build command is needed.
+
+On Vercel, refreshed snapshots are written under the function's temporary `/tmp` directory. They can be reused by a warm function instance, but they are not durable across cold starts or separate instances. The dashboard fetches fresh AGMARKNET data on page load and when **Refresh data** is pressed, so if the official feed is unavailable after a cold start, there may be no saved fallback report. Durable snapshots would require a separate persistent store.
+
+
 This app needs a Node web service for its `/api` refresh routes, so GitHub Pages by itself cannot host the working dashboard. The included `render.yaml` describes a Render web service that can deploy from the GitHub repository. In Render, create a new Blueprint from the repo or create a Web Service using `npm install --omit=dev` as the build command and `npm start` as the start command.
 
 The free Render service can sleep after inactivity and its local filesystem is temporary. The app will fetch live data when it starts, but saved snapshots are lost when the service restarts or redeploys. To keep the per-crop fallback snapshots, attach a persistent disk mounted at `/var/data` and set `CACHE_DIR=/var/data/market-map`; Render persistent disks require a paid service.

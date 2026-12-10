@@ -5,7 +5,7 @@ import path from 'node:path';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.join(ROOT, 'web', 'data');
-const CACHE_DIR = process.env.CACHE_DIR || path.join(ROOT, '.cache');
+const CACHE_DIR = process.env.CACHE_DIR || (process.env.VERCEL ? path.join('/tmp', 'india-mandi-signal') : path.join(ROOT, '.cache'));
 const CACHE_FILE = path.join(CACHE_DIR, 'last-good.json');
 const SNAPSHOT_CACHE_DIR = path.join(CACHE_DIR, 'snapshots');
 const PORT = Number(process.env.PORT || 8787);
@@ -322,7 +322,7 @@ async function saveSnapshot(snapshot) {
 
 function refreshTrendsInBackground(snapshot) {
   const commodityId = Number(snapshot.commodity.id);
-  if (trendRefreshesByCommodity.has(commodityId)) return;
+  if (trendRefreshesByCommodity.has(commodityId)) return trendRefreshesByCommodity.get(commodityId);
   const markets = snapshot.marketDirectory?.markets || [];
   const activeIds = new Set([...(snapshot.rows || []), ...(snapshot.arrivals || [])].map((row) => Number(row.marketId)));
   const activeMarkets = markets.filter((market) => activeIds.has(Number(market.id)));
@@ -355,6 +355,7 @@ function refreshTrendsInBackground(snapshot) {
     trendRefreshesByCommodity.delete(commodityId);
   });
   trendRefreshesByCommodity.set(commodityId, task);
+  return task;
 }
 
 async function refresh(commodityId, force = true) {
@@ -377,7 +378,15 @@ async function refresh(commodityId, force = true) {
         snapshot.arrivalsStale = true;
       }
       await saveSnapshot(snapshot);
-      if (snapshot.trendsPending) refreshTrendsInBackground(snapshot);
+      if (snapshot.trendsPending) {
+        if (process.env.VERCEL) {
+          await refreshTrendsInBackground(snapshot);
+          const enriched = await loadSnapshotForCommodity(id);
+          if (enriched?.startedAt === snapshot.startedAt) snapshot = enriched;
+        } else {
+          refreshTrendsInBackground(snapshot);
+        }
+      }
       return { ...snapshot, stale: false, refreshError: null };
     } catch (error) {
       console.warn('Market refresh failed:', error?.stack || error);
@@ -398,7 +407,7 @@ function sendJson(response, status, value) {
   response.end(JSON.stringify(value));
 }
 
-const server = createServer(async (request, response) => {
+const handler = async (request, response) => {
   const url = new URL(request.url, 'http://localhost');
   if (url.pathname.startsWith('/api/')) {
     if (url.pathname === '/api/health') {
@@ -439,9 +448,14 @@ const server = createServer(async (request, response) => {
   } catch {
     response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); response.end('Not found');
   }
-});
+};
 
-server.listen(PORT, HOST, () => {
-  console.log('India Mandi Signal is running on ' + HOST + ':' + PORT);
-  console.log('Market price API refreshes only when the page opens or Refresh is pressed.');
-});
+export default handler;
+
+if (!process.env.VERCEL) {
+  const server = createServer(handler);
+  server.listen(PORT, HOST, () => {
+    console.log('India Mandi Signal is running on ' + HOST + ':' + PORT);
+    console.log('Market price API refreshes only when the page opens or Refresh is pressed.');
+  });
+}
