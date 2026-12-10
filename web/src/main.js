@@ -459,11 +459,11 @@ function appendSeasonCards(target, items, stage) {
     const card=document.createElement('details'); card.className='season-card';
     const summary=document.createElement('summary');
     const name=document.createElement('span'); name.className='season-crop-name'; name.textContent=item.name;
-    const meta=document.createElement('span'); meta.className='season-crop-meta'; meta.textContent=item.marketCount ? `${item.marketCount} markets · ${dateLabel(item.reportDate)}` : (seasonalData?.priceFeedUnavailable ? 'Price feed offline' : 'No current rows');
+    const meta=document.createElement('span'); meta.className='season-crop-meta'; meta.textContent=item.marketCount ? `${item.marketCount} markets · ${dateLabel(item.reportDate)}` : (!item.supported ? 'Not covered by this market feed' : (seasonalData?.priceFeedUnavailable ? 'Market feed offline' : 'No current rows'));
     summary.append(name,meta); card.append(summary);
     const note=document.createElement('p'); note.textContent=item.context || `${stage} Season timing is national guidance; local windows vary.`; card.append(note);
     if (item.marketCount) {
-      const price=document.createElement('p'); price.textContent=`Median reported modal price ₹${Number(item.medianPricePerKg).toFixed(2)}/kg equivalent · OGD source units are ₹/quintal.`; card.append(price);
+      const price=document.createElement('p'); price.textContent=`Median reported weighted modal price ₹${Number(item.medianPricePerKg).toFixed(2)}/kg · AGMARKNET daily report.`; card.append(price);
       const rows=document.createElement('div'); rows.className='season-markets';
       for (const market of item.rows.slice(0,4)) { const line=document.createElement('div'); line.className='season-market'; const place=document.createElement('span'); place.textContent=[market.market,market.district,market.state].filter(Boolean).join(' · '); const value=document.createElement('strong'); value.textContent=money(market.modalPricePerKg)+'/kg'; line.append(place,value); rows.append(line); }
       card.append(rows);
@@ -478,7 +478,7 @@ async function loadSeasonalData(force=false) {
     const response=await fetch('/api/seasonal?state='+encodeURIComponent($('state').value)+'&force='+(force?'1':'0'),{cache:'no-store'});
     const data=await response.json(); if(!response.ok) throw new Error(data.detail||data.message||'Seasonal calendar unavailable.');
     seasonalData=data; $('season-title').textContent=data.season.label+' · '+data.season.stage;
-    $('season-asof').textContent=data.priceFeedUnavailable?'Calendar available · prices offline':'Prices through '+dateLabel(data.reportDate);
+    $('season-asof').textContent=data.priceFeedUnavailable?'Calendar available · market prices offline':(data.reportDate?'Market report dated '+dateLabel(data.reportDate):'No current market report');
     if(data.priceFeedUnavailable) notify('Season calendar loaded. Daily market prices could not be reached; retry Refresh data.', 'warn');
     appendSeasonCards(list,data.cropPrices,data.season.stage);
     appendSeasonCards($('commercial-crop-list'),data.commercialCrops,'Commercial crop context.');
@@ -692,6 +692,7 @@ function selectCommodity(item) {
   select.value=String(item.id); $('commodity-selected-label').textContent=item.name;
   setCommodityPickerOpen(false);
   if(changed) select.dispatchEvent(new Event('change',{bubbles:true}));
+  else refreshData({force:true});
 }
 
 async function refreshData({ force = true } = {}) {

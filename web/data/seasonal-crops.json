@@ -31,7 +31,13 @@
         { "name": "Chickpea / gram", "matches": ["Bengal Gram(Gram)", "Gram", "Chana"] },
         { "name": "Mustard", "matches": ["Mustard", "Rape Seed"] },
         { "name": "Lentil", "matches": ["Lentil (Masur)(Whole)", "Masur"] },
-        { "name": "Peas", "matches": ["Peas(Dry)", "Peas"] }
+        { "name": "Peas", "matches": ["Peas(Dry)", "Peas"] },
+        { "name": "Potato", "matches": ["Potato"] },
+        { "name": "Onion", "matches": ["Onion"] },
+        { "name": "Cauliflower", "matches": ["Cauliflower"] },
+        { "name": "Cabbage", "matches": ["Cabbage"] },
+        { "name": "Carrot", "matches": ["Carrot"] },
+        { "name": "Tomato", "matches": ["Tomato"] }
       ]
     },
     {
