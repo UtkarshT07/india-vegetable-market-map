@@ -975,6 +975,12 @@ function setMobilePanelCollapsed(collapsed) {
     isMobile && !collapsed ? 'Hide filters and markets' : 'Filters, signals & gaps';
 }
 
+function setPulseExpanded(expanded) {
+  const toggle = $('pulse-toggle');
+  toggle.setAttribute('aria-expanded', String(expanded));
+  document.body.classList.toggle('pulse-collapsed', !expanded);
+}
+
 function populateFilters() {
   const select = $('commodity');
   const sections = ['Vegetable', 'Fruit'];
@@ -1136,6 +1142,9 @@ function wireControls() {
   $('mobile-panel-toggle').addEventListener('click', () => {
     setMobilePanelCollapsed(!document.body.classList.contains('panel-collapsed'));
   });
+  $('pulse-toggle').addEventListener('click', () => {
+    setPulseExpanded($('pulse-toggle').getAttribute('aria-expanded') !== 'true');
+  });
   $('refresh').addEventListener('click', async () => { await refreshData({ force: true }); if(activeView==='seasonal') await loadSeasonalData(true); });
   $('commodity-picker-toggle').addEventListener('click',()=>setCommodityPickerOpen($('commodity-picker-popover').hidden));
   $('commodity-search').addEventListener('input',()=>renderCommodityOptions($('commodity-search').value));
@@ -1159,6 +1168,16 @@ function wireControls() {
   $('state').addEventListener('change', () => { drawMarkets(); if(activeView==='seasonal') loadSeasonalData(); });
   $('market-search').addEventListener('input', drawMarkets);
   $('reset-map').addEventListener('click', () => { selectedGapId = null; map?.easeTo({ center: [80.5, 22.7], zoom: 4.35, duration: 600 }); closeDetails(); });
+  const pan = (east, north) => {
+    if (!map) return;
+    const canvas = map.getCanvas();
+    const distance = Math.max(90, Math.min(220, Math.round(Math.min(canvas.clientWidth, canvas.clientHeight) * 0.2)));
+    map.panBy([-east * distance, north * distance], { duration: 300 });
+  };
+  $('pan-north').addEventListener('click', () => pan(0, 1));
+  $('pan-south').addEventListener('click', () => pan(0, -1));
+  $('pan-west').addEventListener('click', () => pan(-1, 0));
+  $('pan-east').addEventListener('click', () => pan(1, 0));
   $('zoom-in').addEventListener('click', () => map?.zoomIn({ duration: 240 }));
   $('zoom-out').addEventListener('click', () => map?.zoomOut({ duration: 240 }));
   $('signals-tab').addEventListener('click', () => setActiveView('signals'));

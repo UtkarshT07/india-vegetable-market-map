@@ -65,6 +65,14 @@ button { cursor: pointer; }
 .commodity-empty { padding:14px 16px; color:#6d7780; font-size:13px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 .panel-title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding-bottom: 14px; }
+.pulse-heading { min-width: 0; }
+.pulse-toggle { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: transparent; color: var(--soft); text-align: left; cursor: pointer; }
+.pulse-toggle:hover .eyebrow, .pulse-toggle:focus-visible .eyebrow { color: var(--accent); }
+.pulse-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
+.pulse-chevron { display: inline-block; color: var(--accent); font-size: 14px; line-height: 1; transition: transform .18s ease; }
+.pulse-collapsed .pulse-chevron { transform: rotate(-90deg); }
+.pulse-collapsed .pulse-content { display: none; }
+.pulse-collapsed .panel-title-row { padding-bottom: 9px; }
 .eyebrow { color: var(--soft); font-size: 9px; font-weight: 700; letter-spacing: .14em; line-height: 1.3; }
 h1 { margin: 7px 0 0; font: 500 20px/1.2 'Manrope', sans-serif; letter-spacing: -.04em; }
 .india-badge { padding: 5px 8px; border: 1px solid rgba(214,229,195,.2); border-radius: 7px; color: var(--accent); background: rgba(214,229,195,.07); font-size: 8px; font-weight: 700; letter-spacing: .11em; }
@@ -246,9 +254,16 @@ select option, select optgroup { background: #101718; color: var(--text); }
 .map-legend { position: absolute; z-index: 2; left: 390px; bottom: 18px; display: flex; align-items: center; gap: 11px; padding: 9px 12px; border-radius: 11px; background: rgba(10,16,17,.78); }
 .map-legend .eyebrow { margin-right: 2px; font-size: 7px; }
 .map-legend > div { display: flex; align-items: center; gap: 5px; color: #c5cec8; font-size: 8px; white-space: nowrap; }
-.map-controls { position: absolute; z-index: 2; right: 20px; bottom: 26px; display: flex; flex-direction: column; gap: 5px; }
+.map-controls { position: absolute; z-index: 2; right: 20px; bottom: 26px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
 .map-controls button { width: 35px; height: 35px; border: 1px solid var(--line); border-radius: 10px; background: rgba(11,17,18,.83); color: var(--text); font-size: 19px; box-shadow: var(--shadow); backdrop-filter: blur(12px); }
 .map-controls button:hover { border-color: rgba(214,229,195,.5); color: var(--accent); }
+.map-pan-pad { display: grid; grid-template: repeat(3, 32px) / repeat(3, 32px); gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 12px; background: rgba(11,17,18,.83); box-shadow: var(--shadow); backdrop-filter: blur(12px); }
+.map-pan-pad button { width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; box-shadow: none; font-size: 17px; }
+#pan-north { grid-area: 1 / 2; }
+#pan-west { grid-area: 2 / 1; }
+#pan-east { grid-area: 2 / 3; }
+#pan-south { grid-area: 3 / 2; }
+.pan-pad-center { display: grid; grid-area: 2 / 2; place-items: center; color: var(--muted); font-size: 15px; }
 .has-detail .map-controls { right: 410px; }
 .toast { position: absolute; z-index: 8; top: 76px; left: 50%; max-width: min(560px, calc(100vw - 24px)); transform: translate(-50%, -8px); padding: 10px 13px; border: 1px solid var(--line); border-radius: 10px; opacity: 0; pointer-events: none; background: rgba(12,19,20,.95); box-shadow: var(--shadow); color: #e3e9df; font-size: 10px; transition: opacity .22s, transform .22s; }
 .toast.visible { opacity: 1; transform: translate(-50%, 0); }
@@ -464,6 +479,8 @@ select option, select optgroup { background: #101718; color: var(--text); }
   .gap-view-open .map-controls { bottom: calc(72vh + env(safe-area-inset-bottom, 0px) + 22px);
   bottom: calc(min(72dvh, 690px) + env(safe-area-inset-bottom, 0px) + 22px); }
   .map-controls button { width: 44px; height: 44px; font-size: 22px; }
+  .map-pan-pad { grid-template: repeat(3, 36px) / repeat(3, 36px); }
+  .map-pan-pad button { width: 36px; height: 36px; font-size: 20px; }
   .panel-collapsed .map-controls { bottom: calc(env(safe-area-inset-bottom, 0px) + 82px); }
   .panel-collapsed.gap-view-open .map-controls { bottom: calc(env(safe-area-inset-bottom, 0px) + 82px); }
   .has-detail .map-controls { display: none; }
