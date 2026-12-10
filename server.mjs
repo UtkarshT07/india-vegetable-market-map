@@ -164,6 +164,10 @@ async function fetchArrivalReport(marketIds, commodityId, date, retryAttempts = 
           throw error;
         }
         try { payload = JSON.parse(raw); } catch { throw new Error('AGMARKNET arrivals returned unreadable data.'); }
+        const noDataAvailable = payload?.status === false
+          && Array.isArray(payload?.data) && payload.data.length === 0
+          && /no data available/i.test(String(payload.message || ''));
+        if (noDataAvailable) payload = { status: 'success', data: { records: [], count: 0 }, pagination: { total_pages: 1 } };
         if (payload?.status !== 'success' || !Array.isArray(payload?.data?.records)) {
           throw new Error(payload?.message || 'AGMARKNET arrivals report was unavailable.');
         }
@@ -513,7 +517,17 @@ const handler = async (request, response) => {
       const id = Number(url.searchParams.get('commodityId') || 65);
       const force = url.searchParams.get('force') !== '0';
       try { return sendJson(response, 200, await refresh(id, force)); }
-      catch (error) { return sendJson(response, 503, { message: 'Could not refresh the official mandi feed. Check your connection and try again.', detail: error.message }); }
+      catch (error) {
+        if (/AGMARKNET has no price or arrival rows for this produce in the last 14 days/i.test(error.message || '')) {
+          const commodityDirectory = await readJson(path.join(DATA_DIR, 'commodities.json'));
+          const commodity = commodityDirectory.commodities.find((item) => Number(item.id) === id);
+          return sendJson(response, 404, {
+            message: `No official mandi price or arrival reports for ${commodity?.name || 'this produce'} in the last 14 days.`,
+            detail: 'AGMARKNET returned no report rows for the checked dates.',
+          });
+        }
+        return sendJson(response, 503, { message: 'Could not refresh the official mandi feed. Check your connection and try again.', detail: error.message });
+      }
     }
     return sendJson(response, 404, { message: 'API route not found.' });
   }

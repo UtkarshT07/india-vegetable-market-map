@@ -1077,7 +1077,7 @@ async function refreshData({ force = true } = {}) {
     if (cached) {
       snapshot = { ...cached, stale: true };
       markets = aggregate(snapshot.rows || [], snapshot.trends || {}, snapshot.arrivals || [], snapshot.arrivalHistory || [], snapshot.latestDate || ''); drawMarkets();
-      notify('Refresh failed. Showing the saved report from ' + dateLabel(snapshot.latestDate) + '.', 'warn');
+      notify((error.message || 'Refresh failed.') + ' Showing the saved report from ' + dateLabel(snapshot.latestDate) + '.', 'warn');
       $('top-status-text').textContent = 'Showing saved ' + snapshot.commodity.name + ' report · ' + dateLabel(snapshot.latestDate);
       $('feed-note').textContent = 'No newer report is available. Saved data for this crop · arrivals ' + (snapshot.arrivalRowsCount ?? (snapshot.arrivals || []).length) + '/' + directory.length + ' · history loaded ' + (snapshot.arrivalHistoryDaysCovered || 0) + '/' + (snapshot.arrivalHistoryWindowDays || 14) + ' dates';
     } else {
