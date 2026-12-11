@@ -3,8 +3,9 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const AGMARKNET_REPORT_URL = 'https://api.agmarknet.gov.in/v1/dashboard-data/';
 const headers = {
-  'User-Agent': 'India-Mandi-Signal/1.0 (+local data dashboard)',
+  'User-Agent': 'HarvestLink/1.0 (+India mandi market directory)',
   Accept: 'application/json',
   Origin: 'https://agmarknet.gov.in',
   Referer: 'https://agmarknet.gov.in/',
@@ -46,7 +47,7 @@ function asDate(value) {
   return match ? new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1])) : new Date(0);
 }
 
-async function loadCurrentPriceRows() {
+async function loadOgdPriceRows() {
   const page = await getText('https://data.gov.in/resource/current-daily-price-various-commodities-various-markets-mandi', 5);
   const encoded = page.match(/field_datafile_url:\s*"([^"]+)"/)?.[1];
   if (!encoded) throw new Error('Could not locate the public OGD price feed URL.');
@@ -73,17 +74,144 @@ async function parallelMap(items, limit, mapper) {
   return output;
 }
 
+function indiaDateIso(offsetDays = 0) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(new Date(Date.now() - offsetDays * 86400000));
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return values.year + '-' + values.month + '-' + values.day;
+}
+
+function isoToDmy(value) {
+  const match = String(value || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return match ? match[3] + '/' + match[2] + '/' + match[1] : '';
+}
+
+async function postAgmarknetReport(body, attempts = 4) {
+  let lastError;
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    try {
+      const response = await fetch(AGMARKNET_REPORT_URL, {
+        method: 'POST',
+        headers: { ...headers, Accept: 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(30000),
+      });
+      const raw = await response.text();
+      if (!response.ok) {
+        const error = new Error('AGMARKNET market report returned HTTP ' + response.status);
+        error.status = response.status;
+        const retryAfter = Number(response.headers.get('retry-after'));
+        error.retryAfterMs = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : null;
+        throw error;
+      }
+      let payload;
+      try { payload = JSON.parse(raw); } catch { throw new Error('AGMARKNET market report returned unreadable data.'); }
+      if (payload?.status === false
+        && Array.isArray(payload?.data) && payload.data.length === 0
+        && /no data available/i.test(String(payload.message || ''))) {
+        return { records: [], totalPages: 1 };
+      }
+      if (payload?.status !== 'success' || !Array.isArray(payload?.data?.records)) {
+        throw new Error(payload?.message || 'AGMARKNET market report was unavailable.');
+      }
+      return {
+        records: payload.data.records,
+        totalPages: Math.max(1, Number(payload.pagination?.total_pages) || 1),
+      };
+    } catch (error) {
+      lastError = error;
+      if (attempt + 1 >= attempts || error.status === 403) break;
+      const delayMs = error.retryAfterMs || (error.status === 429 ? 3000 * (2 ** attempt) : 1000 * (2 ** attempt));
+      await sleep(Math.min(delayMs, 30000));
+    }
+  }
+  throw lastError || new Error('AGMARKNET market report was unavailable.');
+}
+
+async function fetchAgmarknetRowsForDate(marketIds, commodityIds, date) {
+  const marketBatches = [];
+  for (let index = 0; index < marketIds.length; index += 750) {
+    marketBatches.push(marketIds.slice(index, index + 750));
+  }
+  const batchRows = await parallelMap(marketBatches, 2, async (marketBatch) => {
+    const rows = [];
+    let page = 1;
+    let totalPages = 1;
+    do {
+      const result = await postAgmarknetReport({
+        dashboard: 'market_details_sp', commodity: commodityIds, date,
+        market: marketBatch, limit: 500, page, format: 'json',
+      });
+      rows.push(...result.records);
+      totalPages = result.totalPages;
+      page += 1;
+      if (page <= totalPages) await sleep(250);
+    } while (page <= totalPages);
+    return rows;
+  });
+  return batchRows.flat();
+}
+
+async function loadAgmarknetPriceRows(filters, commodities) {
+  const marketIds = filters.data.market_data.map((market) => Number(market.id)).filter(Number.isFinite);
+  const commodityIds = commodities.map((commodity) => Number(commodity.id)).filter(Number.isFinite);
+  if (!marketIds.length || !commodityIds.length) throw new Error('AGMARKNET filters did not include market and produce IDs.');
+
+  for (let offset = 0; offset < 14; offset += 1) {
+    const date = indiaDateIso(offset);
+    const rows = await fetchAgmarknetRowsForDate(marketIds, commodityIds, date);
+    if (!rows.length) continue;
+    return {
+      date: isoToDmy(date),
+      rows: rows.map((row) => ({
+        state: row.state_name, district: row.district_name, market: row.mkt_name,
+        commodity: row.cmdt_name, arrival_date: isoToDmy(date),
+      })),
+    };
+  }
+  throw new Error('AGMARKNET has no fruit or vegetable report rows in the last 14 days.');
+}
+
+async function loadCurrentPriceRows(filters, commodities) {
+  try {
+    const result = await loadAgmarknetPriceRows(filters, commodities);
+    console.log('Market directory reporter discovery used AGMARKNET directly for ' + result.date + '.');
+    return { ...result, source: 'AGMARKNET direct market details report' };
+  } catch (agmarknetError) {
+    console.warn('AGMARKNET direct report unavailable; trying the OGD daily export:', agmarknetError.message);
+    try {
+      const rows = await loadOgdPriceRows();
+      return { rows, date: '', source: 'OGD daily export fallback' };
+    } catch (ogdError) {
+      throw new Error(
+        'Both official market-report sources failed. AGMARKNET: '
+        + agmarknetError.message + ' OGD: ' + ogdError.message,
+        { cause: ogdError },
+      );
+    }
+  }
+}
+
 const filters = await getJson('https://api.agmarknet.gov.in/v1/daily-price-arrival/filters');
 const groups = new Set(filters.data.cmdt_group_data.filter((group) => [5, 6].includes(Number(group.id))).map((group) => Number(group.id)));
 const commodities = filters.data.cmdt_data
   .filter((commodity) => groups.has(Number(commodity.cmdt_group_id)))
   .map((commodity) => ({ id: Number(commodity.cmdt_id), name: commodity.cmdt_name, group: Number(commodity.cmdt_group_id) === 5 ? 'Fruit' : 'Vegetable' }))
   .sort((a, b) => a.name.localeCompare(b.name, 'en'));
-const allRows = await loadCurrentPriceRows();
+const priceReport = await loadCurrentPriceRows(filters, commodities);
+const allRows = priceReport.rows;
 const cropNames = new Set(commodities.map((commodity) => norm(commodity.name)));
 const cropRows = allRows.filter((row) => cropNames.has(norm(row.commodity)));
-const latestDate = cropRows.map((row) => row.arrival_date).sort((a, b) => asDate(b) - asDate(a))[0];
+const latestDate = priceReport.date || cropRows.map((row) => row.arrival_date).sort((a, b) => asDate(b) - asDate(a))[0];
 if (!latestDate) throw new Error('The public daily feed has no fruit/vegetable report rows; refusing to overwrite the last good directory.');
+const sourceDate = asDate(latestDate);
+const todayDate = asDate(isoToDmy(indiaDateIso()));
+const reportAgeDays = Math.floor((Date.UTC(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate())
+  - Date.UTC(sourceDate.getFullYear(), sourceDate.getMonth(), sourceDate.getDate())) / 86400000);
+if (sourceDate.getTime() === 0 || reportAgeDays < 0 || reportAgeDays > 14) {
+  throw new Error('The freshest produce report is outside the 14-day safety window; refusing to overwrite the last good directory.');
+}
 const stateIds = new Map(filters.data.state_data.map((state) => [norm(state.state_name), Number(state.state_id)]));
 const marketCatalog = new Map(filters.data.market_data
   .filter((market) => market.id !== 100002)
@@ -113,7 +241,7 @@ for (const row of cropRows) {
   }
   if (market) rowCounts.set(Number(market.id), (rowCounts.get(Number(market.id)) || 0) + 1);
 }
-// Every market with a fruit/vegetable report on the newest official OGD report date
+// Every market with a fruit/vegetable report on the newest official report date
 // is included. Keep this unranked: state quotas and top-N cutoffs hide valid coverage.
 const picked = [...rowCounts]
   .map(([id, count]) => ({ market: marketCatalog.get(id), count }))
@@ -193,11 +321,11 @@ await mkdir(path.join(root, 'web', 'data'), { recursive: true });
 const geocodedMarketCount = markets.filter((market) => Number.isFinite(market.latitude) && Number.isFinite(market.longitude)).length;
 await writeFile(path.join(root, 'web', 'data', 'markets.json'), JSON.stringify({
   generatedAt: new Date().toISOString(), reportDate: latestDate,
-  directorySource: 'AGMARKNET official market catalogue; current produce reporters identified from OGD daily report',
+  directorySource: 'AGMARKNET official market catalogue; current produce reporters identified from ' + priceReport.source,
   coordinateSource: 'AGMARKNET official market profiles; unverified locations are left unmapped',
   sources: [
     { name: 'AGMARKNET', role: 'Official market catalogue, market profiles, daily prices and arrivals', url: 'https://agmarknet.gov.in/' },
-    { name: 'Open Government Data Platform India', role: 'Daily report export used to discover current produce-reporting markets', url: 'https://data.gov.in/catalog/current-daily-price-various-commodities-various-markets-mandi', lineage: 'This dataset is generated through AGMARKNET and is not independent corroboration.' },
+    { name: 'Open Government Data Platform India', role: 'Fallback daily report export used if AGMARKNET market details are unavailable', url: 'https://data.gov.in/catalog/current-daily-price-various-commodities-various-markets-mandi', lineage: 'This dataset is generated through AGMARKNET and is not independent corroboration.' },
   ],
   totalReportedMarketsMatched: rowCounts.size, marketCount: markets.length, geocodedMarketCount,
   reportingMarketIds: [...rowCounts.keys()].sort((a, b) => a - b), ambiguousRowsSkipped, markets,
