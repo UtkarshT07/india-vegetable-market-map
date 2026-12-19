@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-18T23:31:57.939Z",
-  "reportDate": "19/12/2026",
+  "generatedAt": "2026-12-19T22:55:40.264Z",
+  "reportDate": "20/12/2026",
   "directorySource": "AGMARKNET official market catalogue; current produce reporters identified from AGMARKNET direct market details report",
   "coordinateSource": "AGMARKNET official market profiles; unverified locations are left unmapped",
   "sources": [
@@ -18,9 +18,9 @@
   ],
   "totalReportedMarketsMatched": 1,
   "marketCount": 4179,
-  "geocodedMarketCount": 1027,
+  "geocodedMarketCount": 1028,
   "reportingMarketIds": [
-    2510
+    3374
   ],
   "ambiguousRowsSkipped": 0,
   "markets": [
@@ -11911,13 +11911,13 @@
       "name": "Vankaner(Sub yard) APMC",
       "stateId": 11,
       "state": "Gujarat",
-      "district": "",
-      "latitude": null,
-      "longitude": null,
-      "reportCount": 0,
-      "address": "",
-      "coordinateSource": "AGMARKNET official profile not checked",
-      "profileCheckedAt": null
+      "district": "Morbi",
+      "latitude": 22.81,
+      "longitude": 70.82,
+      "reportCount": 6,
+      "address": "The Agricultural Produce Market Committee,Molvi Road,Old DanapithVakener, Dist-MOrbi",
+      "coordinateSource": "AGMARKNET official market profile",
+      "profileCheckedAt": "2026-12-19T22:55:40.261Z"
     },
     {
       "id": 1558,
@@ -20162,19 +20162,6 @@
       "profileCheckedAt": "2026-12-10T12:57:48.895Z"
     },
     {
-      "id": 4607,
-      "name": "Parathode VFPCK Market",
-      "stateId": 17,
-      "state": "Keralam",
-      "district": "",
-      "latitude": null,
-      "longitude": null,
-      "reportCount": 0,
-      "address": "",
-      "coordinateSource": "AGMARKNET official profile not checked",
-      "profileCheckedAt": null
-    },
-    {
       "id": 4601,
       "name": "Parathode VFPCK Market",
       "stateId": 17,
@@ -20186,6 +20173,19 @@
       "address": "VFPCK PARATHODU SWASRAYA KARSHAKA SAMITHY, KADAMAPUZHA BUILDING, CHOTTY JUNCTION, OPPOSITE TO BUS STOP, CHOTTY JUNCTION, PARATHODU,MUNDAKAYAM,KOTTAYAM.PIN:686512",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-10T13:06:25.969Z"
+    },
+    {
+      "id": 4607,
+      "name": "Parathode VFPCK Market",
+      "stateId": 17,
+      "state": "Keralam",
+      "district": "",
+      "latitude": null,
+      "longitude": null,
+      "reportCount": 0,
+      "address": "",
+      "coordinateSource": "AGMARKNET official profile not checked",
+      "profileCheckedAt": null
     },
     {
       "id": 3384,
@@ -37030,7 +37030,7 @@
       "district": "Hoshiarpur",
       "latitude": 31.94360953,
       "longitude": 75.8769947,
-      "reportCount": 10,
+      "reportCount": 0,
       "address": "Office of the Market Committee,  Distt. Hoshiarpur",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-15T14:58:21.475Z"
