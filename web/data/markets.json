@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-19T22:55:40.264Z",
-  "reportDate": "20/12/2026",
+  "generatedAt": "2026-12-20T23:20:14.193Z",
+  "reportDate": "21/12/2026",
   "directorySource": "AGMARKNET official market catalogue; current produce reporters identified from AGMARKNET direct market details report",
   "coordinateSource": "AGMARKNET official market profiles; unverified locations are left unmapped",
   "sources": [
@@ -16,11 +16,15 @@
       "lineage": "This dataset is generated through AGMARKNET and is not independent corroboration."
     }
   ],
-  "totalReportedMarketsMatched": 1,
+  "totalReportedMarketsMatched": 5,
   "marketCount": 4179,
   "geocodedMarketCount": 1028,
   "reportingMarketIds": [
-    3374
+    1856,
+    4378,
+    4633,
+    4636,
+    4637
   ],
   "ambiguousRowsSkipped": 0,
   "markets": [
@@ -2378,7 +2382,7 @@
       "profileCheckedAt": null
     },
     {
-      "id": 4775,
+      "id": 3446,
       "name": "Rompicherla APMC",
       "stateId": 2,
       "state": "Andhra Pradesh",
@@ -2391,7 +2395,7 @@
       "profileCheckedAt": null
     },
     {
-      "id": 3446,
+      "id": 4775,
       "name": "Rompicherla APMC",
       "stateId": 2,
       "state": "Andhra Pradesh",
@@ -11914,7 +11918,7 @@
       "district": "Morbi",
       "latitude": 22.81,
       "longitude": 70.82,
-      "reportCount": 6,
+      "reportCount": 0,
       "address": "The Agricultural Produce Market Committee,Molvi Road,Old DanapithVakener, Dist-MOrbi",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-19T22:55:40.261Z"
@@ -12278,7 +12282,7 @@
       "district": "Kurukshetra",
       "latitude": 30.0722,
       "longitude": 76.9806,
-      "reportCount": 0,
+      "reportCount": 1,
       "address": "Secretary-Cum-E.O., Market Committee, Babain, Distt. Kurukshetra,       E-mail. smcbabain@gmail.com",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-10T12:56:39.602Z"
@@ -18349,10 +18353,10 @@
       "district": "",
       "latitude": null,
       "longitude": null,
-      "reportCount": 0,
+      "reportCount": 1,
       "address": "",
       "coordinateSource": "AGMARKNET official profile has no verified coordinates",
-      "profileCheckedAt": "2026-12-17T23:31:15.667Z"
+      "profileCheckedAt": "2026-12-20T23:20:14.188Z"
     },
     {
       "id": 4321,
@@ -19077,7 +19081,7 @@
       "district": "Kozhikode(Calicut)",
       "latitude": 11.3046,
       "longitude": 75.8777,
-      "reportCount": 0,
+      "reportCount": 1,
       "address": "VFPCK Swasraya Karshaka Samithi, Kunnamangalam, MIE Kunnamangalam P.O, Peruvazhikadavu, Kozhikode. 673571",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-10T12:57:38.164Z"
@@ -20162,19 +20166,6 @@
       "profileCheckedAt": "2026-12-10T12:57:48.895Z"
     },
     {
-      "id": 4601,
-      "name": "Parathode VFPCK Market",
-      "stateId": 17,
-      "state": "Keralam",
-      "district": "Kottayam",
-      "latitude": 9.9394,
-      "longitude": 77.0311,
-      "reportCount": 0,
-      "address": "VFPCK PARATHODU SWASRAYA KARSHAKA SAMITHY, KADAMAPUZHA BUILDING, CHOTTY JUNCTION, OPPOSITE TO BUS STOP, CHOTTY JUNCTION, PARATHODU,MUNDAKAYAM,KOTTAYAM.PIN:686512",
-      "coordinateSource": "AGMARKNET official market profile",
-      "profileCheckedAt": "2026-12-10T13:06:25.969Z"
-    },
-    {
       "id": 4607,
       "name": "Parathode VFPCK Market",
       "stateId": 17,
@@ -20186,6 +20177,19 @@
       "address": "",
       "coordinateSource": "AGMARKNET official profile not checked",
       "profileCheckedAt": null
+    },
+    {
+      "id": 4601,
+      "name": "Parathode VFPCK Market",
+      "stateId": 17,
+      "state": "Keralam",
+      "district": "Kottayam",
+      "latitude": 9.9394,
+      "longitude": 77.0311,
+      "reportCount": 0,
+      "address": "VFPCK PARATHODU SWASRAYA KARSHAKA SAMITHY, KADAMAPUZHA BUILDING, CHOTTY JUNCTION, OPPOSITE TO BUS STOP, CHOTTY JUNCTION, PARATHODU,MUNDAKAYAM,KOTTAYAM.PIN:686512",
+      "coordinateSource": "AGMARKNET official market profile",
+      "profileCheckedAt": "2026-12-10T13:06:25.969Z"
     },
     {
       "id": 3384,
@@ -20780,10 +20784,10 @@
       "district": "",
       "latitude": null,
       "longitude": null,
-      "reportCount": 0,
+      "reportCount": 1,
       "address": "",
       "coordinateSource": "AGMARKNET official profile has no verified coordinates",
-      "profileCheckedAt": "2026-12-17T23:31:15.667Z"
+      "profileCheckedAt": "2026-12-20T23:20:14.188Z"
     },
     {
       "id": 4371,
@@ -20949,7 +20953,7 @@
       "district": "Kozhikode(Calicut)",
       "latitude": 11.3632,
       "longitude": 76.0102,
-      "reportCount": 0,
+      "reportCount": 1,
       "address": "",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-10T12:57:55.026Z"
