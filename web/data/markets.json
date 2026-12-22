@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-20T23:20:14.193Z",
-  "reportDate": "21/12/2026",
+  "generatedAt": "2026-12-22T02:03:13.308Z",
+  "reportDate": "22/12/2026",
   "directorySource": "AGMARKNET official market catalogue; current produce reporters identified from AGMARKNET direct market details report",
   "coordinateSource": "AGMARKNET official market profiles; unverified locations are left unmapped",
   "sources": [
@@ -16,15 +16,18 @@
       "lineage": "This dataset is generated through AGMARKNET and is not independent corroboration."
     }
   ],
-  "totalReportedMarketsMatched": 5,
+  "totalReportedMarketsMatched": 8,
   "marketCount": 4179,
   "geocodedMarketCount": 1028,
   "reportingMarketIds": [
-    1856,
-    4378,
-    4633,
-    4636,
-    4637
+    962,
+    1019,
+    1430,
+    1507,
+    1606,
+    1977,
+    3401,
+    3951
   ],
   "ambiguousRowsSkipped": 0,
   "markets": [
@@ -4846,10 +4849,10 @@
       "district": "",
       "latitude": null,
       "longitude": null,
-      "reportCount": 0,
+      "reportCount": 1,
       "address": "",
       "coordinateSource": "AGMARKNET official profile has no verified coordinates",
-      "profileCheckedAt": "2026-12-17T23:31:15.667Z"
+      "profileCheckedAt": "2026-12-22T02:03:13.301Z"
     },
     {
       "id": 3923,
@@ -12282,7 +12285,7 @@
       "district": "Kurukshetra",
       "latitude": 30.0722,
       "longitude": 76.9806,
-      "reportCount": 1,
+      "reportCount": 0,
       "address": "Secretary-Cum-E.O., Market Committee, Babain, Distt. Kurukshetra,       E-mail. smcbabain@gmail.com",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-10T12:56:39.602Z"
@@ -18353,7 +18356,7 @@
       "district": "",
       "latitude": null,
       "longitude": null,
-      "reportCount": 1,
+      "reportCount": 0,
       "address": "",
       "coordinateSource": "AGMARKNET official profile has no verified coordinates",
       "profileCheckedAt": "2026-12-20T23:20:14.188Z"
@@ -19003,10 +19006,10 @@
       "district": "",
       "latitude": null,
       "longitude": null,
-      "reportCount": 0,
+      "reportCount": 1,
       "address": "",
       "coordinateSource": "AGMARKNET official profile has no verified coordinates",
-      "profileCheckedAt": "2026-12-17T23:31:15.667Z"
+      "profileCheckedAt": "2026-12-22T02:03:13.301Z"
     },
     {
       "id": 2668,
@@ -19081,7 +19084,7 @@
       "district": "Kozhikode(Calicut)",
       "latitude": 11.3046,
       "longitude": 75.8777,
-      "reportCount": 1,
+      "reportCount": 0,
       "address": "VFPCK Swasraya Karshaka Samithi, Kunnamangalam, MIE Kunnamangalam P.O, Peruvazhikadavu, Kozhikode. 673571",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-10T12:57:38.164Z"
@@ -20784,7 +20787,7 @@
       "district": "",
       "latitude": null,
       "longitude": null,
-      "reportCount": 1,
+      "reportCount": 0,
       "address": "",
       "coordinateSource": "AGMARKNET official profile has no verified coordinates",
       "profileCheckedAt": "2026-12-20T23:20:14.188Z"
@@ -20953,7 +20956,7 @@
       "district": "Kozhikode(Calicut)",
       "latitude": 11.3632,
       "longitude": 76.0102,
-      "reportCount": 1,
+      "reportCount": 0,
       "address": "",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-10T12:57:55.026Z"
@@ -33771,7 +33774,7 @@
       "district": "Boudh",
       "latitude": 20.861631,
       "longitude": 84.231703,
-      "reportCount": 0,
+      "reportCount": 13,
       "address": "AT-Malisahi  Dist-Boudh, Odisha",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-10T12:58:54.384Z"
@@ -35760,7 +35763,7 @@
       "district": "Gurdaspur",
       "latitude": 31.9518,
       "longitude": 75.3214,
-      "reportCount": 0,
+      "reportCount": 5,
       "address": "Market Committee, Dhariwal, Distt. Gurdaspur",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-10T12:59:13.886Z"
@@ -37619,10 +37622,10 @@
       "district": "",
       "latitude": null,
       "longitude": null,
-      "reportCount": 0,
+      "reportCount": 9,
       "address": "",
       "coordinateSource": "AGMARKNET official profile has no verified coordinates",
-      "profileCheckedAt": "2026-12-17T23:31:15.668Z"
+      "profileCheckedAt": "2026-12-22T02:03:13.301Z"
     },
     {
       "id": 2497,
@@ -48409,7 +48412,7 @@
       "district": "Nalgonda",
       "latitude": 17.145586,
       "longitude": 79.42333,
-      "reportCount": 0,
+      "reportCount": 1,
       "address": "Agril. Market Committee, Cheemalagadda, Nakrekal (V&M) - 508211",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-10T13:00:59.956Z"
@@ -48981,10 +48984,10 @@
       "district": "",
       "latitude": null,
       "longitude": null,
-      "reportCount": 0,
+      "reportCount": 2,
       "address": "",
       "coordinateSource": "AGMARKNET official profile has no verified coordinates",
-      "profileCheckedAt": "2026-12-17T23:31:15.668Z"
+      "profileCheckedAt": "2026-12-22T02:03:13.301Z"
     },
     {
       "id": 10,
@@ -49163,7 +49166,7 @@
       "district": "Siddipet",
       "latitude": 17.709485,
       "longitude": 78.613832,
-      "reportCount": 0,
+      "reportCount": 14,
       "address": "Agril.Market Committee Vantimamidi, Chinna Thimmapur (V) Mulugu (M) Siddipet (D), Ph:- 9010651700",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-10T13:01:04.989Z"
