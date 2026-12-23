@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-22T02:03:13.308Z",
-  "reportDate": "22/12/2026",
+  "generatedAt": "2026-12-23T00:19:45.825Z",
+  "reportDate": "23/12/2026",
   "directorySource": "AGMARKNET official market catalogue; current produce reporters identified from AGMARKNET direct market details report",
   "coordinateSource": "AGMARKNET official market profiles; unverified locations are left unmapped",
   "sources": [
@@ -16,17 +16,13 @@
       "lineage": "This dataset is generated through AGMARKNET and is not independent corroboration."
     }
   ],
-  "totalReportedMarketsMatched": 8,
+  "totalReportedMarketsMatched": 4,
   "marketCount": 4179,
-  "geocodedMarketCount": 1028,
+  "geocodedMarketCount": 1029,
   "reportingMarketIds": [
-    962,
-    1019,
-    1430,
-    1507,
-    1606,
-    1977,
-    3401,
+    369,
+    684,
+    1197,
     3951
   ],
   "ambiguousRowsSkipped": 0,
@@ -4852,7 +4848,7 @@
       "reportCount": 1,
       "address": "",
       "coordinateSource": "AGMARKNET official profile has no verified coordinates",
-      "profileCheckedAt": "2026-12-22T02:03:13.301Z"
+      "profileCheckedAt": "2026-12-23T00:19:45.820Z"
     },
     {
       "id": 3923,
@@ -19006,7 +19002,7 @@
       "district": "",
       "latitude": null,
       "longitude": null,
-      "reportCount": 1,
+      "reportCount": 0,
       "address": "",
       "coordinateSource": "AGMARKNET official profile has no verified coordinates",
       "profileCheckedAt": "2026-12-22T02:03:13.301Z"
@@ -33774,7 +33770,7 @@
       "district": "Boudh",
       "latitude": 20.861631,
       "longitude": 84.231703,
-      "reportCount": 13,
+      "reportCount": 0,
       "address": "AT-Malisahi  Dist-Boudh, Odisha",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-10T12:58:54.384Z"
@@ -35763,7 +35759,7 @@
       "district": "Gurdaspur",
       "latitude": 31.9518,
       "longitude": 75.3214,
-      "reportCount": 5,
+      "reportCount": 0,
       "address": "Market Committee, Dhariwal, Distt. Gurdaspur",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-10T12:59:13.886Z"
@@ -37622,7 +37618,7 @@
       "district": "",
       "latitude": null,
       "longitude": null,
-      "reportCount": 9,
+      "reportCount": 0,
       "address": "",
       "coordinateSource": "AGMARKNET official profile has no verified coordinates",
       "profileCheckedAt": "2026-12-22T02:03:13.301Z"
@@ -46787,7 +46783,7 @@
       "district": "Hyderabad",
       "latitude": 17.506049,
       "longitude": 78.515518,
-      "reportCount": 0,
+      "reportCount": 1,
       "address": "",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-14T08:58:26.957Z"
@@ -47005,13 +47001,13 @@
       "name": "Bhadrachalam APMC",
       "stateId": 32,
       "state": "Telangana",
-      "district": "",
-      "latitude": null,
-      "longitude": null,
-      "reportCount": 0,
-      "address": "",
-      "coordinateSource": "AGMARKNET official profile not checked",
-      "profileCheckedAt": null
+      "district": "Bhadradri Kothagudem",
+      "latitude": 17.67166437,
+      "longitude": 80.89498129,
+      "reportCount": 1,
+      "address": "Secretary Agril Market Committee Opp Khims Hospital Cherla Road Bhadrachalam Bhadradri Kothagudem Dist Pin: 507111",
+      "coordinateSource": "AGMARKNET official market profile",
+      "profileCheckedAt": "2026-12-23T00:19:45.820Z"
     },
     {
       "id": 846,
@@ -48412,7 +48408,7 @@
       "district": "Nalgonda",
       "latitude": 17.145586,
       "longitude": 79.42333,
-      "reportCount": 1,
+      "reportCount": 0,
       "address": "Agril. Market Committee, Cheemalagadda, Nakrekal (V&M) - 508211",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-10T13:00:59.956Z"
@@ -48984,7 +48980,7 @@
       "district": "",
       "latitude": null,
       "longitude": null,
-      "reportCount": 2,
+      "reportCount": 0,
       "address": "",
       "coordinateSource": "AGMARKNET official profile has no verified coordinates",
       "profileCheckedAt": "2026-12-22T02:03:13.301Z"
@@ -49166,7 +49162,7 @@
       "district": "Siddipet",
       "latitude": 17.709485,
       "longitude": 78.613832,
-      "reportCount": 14,
+      "reportCount": 0,
       "address": "Agril.Market Committee Vantimamidi, Chinna Thimmapur (V) Mulugu (M) Siddipet (D), Ph:- 9010651700",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-10T13:01:04.989Z"
@@ -49634,10 +49630,10 @@
       "district": "",
       "latitude": null,
       "longitude": null,
-      "reportCount": 0,
+      "reportCount": 7,
       "address": "",
       "coordinateSource": "AGMARKNET official profile has no verified coordinates",
-      "profileCheckedAt": "2026-12-17T23:31:15.668Z"
+      "profileCheckedAt": "2026-12-23T00:19:45.820Z"
     },
     {
       "id": 3678,
