@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-23T00:19:45.825Z",
-  "reportDate": "23/12/2026",
+  "generatedAt": "2026-12-24T00:09:23.772Z",
+  "reportDate": "24/12/2026",
   "directorySource": "AGMARKNET official market catalogue; current produce reporters identified from AGMARKNET direct market details report",
   "coordinateSource": "AGMARKNET official market profiles; unverified locations are left unmapped",
   "sources": [
@@ -16,14 +16,12 @@
       "lineage": "This dataset is generated through AGMARKNET and is not independent corroboration."
     }
   ],
-  "totalReportedMarketsMatched": 4,
+  "totalReportedMarketsMatched": 2,
   "marketCount": 4179,
   "geocodedMarketCount": 1029,
   "reportingMarketIds": [
-    369,
-    684,
-    1197,
-    3951
+    2723,
+    3383
   ],
   "ambiguousRowsSkipped": 0,
   "markets": [
@@ -2381,7 +2379,7 @@
       "profileCheckedAt": null
     },
     {
-      "id": 3446,
+      "id": 4775,
       "name": "Rompicherla APMC",
       "stateId": 2,
       "state": "Andhra Pradesh",
@@ -2394,7 +2392,7 @@
       "profileCheckedAt": null
     },
     {
-      "id": 4775,
+      "id": 3446,
       "name": "Rompicherla APMC",
       "stateId": 2,
       "state": "Andhra Pradesh",
@@ -4058,7 +4056,7 @@
       "profileCheckedAt": null
     },
     {
-      "id": 4292,
+      "id": 4260,
       "name": "Sonari APMC",
       "stateId": 4,
       "state": "Assam",
@@ -4071,7 +4069,7 @@
       "profileCheckedAt": null
     },
     {
-      "id": 4260,
+      "id": 4292,
       "name": "Sonari APMC",
       "stateId": 4,
       "state": "Assam",
@@ -4845,7 +4843,7 @@
       "district": "",
       "latitude": null,
       "longitude": null,
-      "reportCount": 1,
+      "reportCount": 0,
       "address": "",
       "coordinateSource": "AGMARKNET official profile has no verified coordinates",
       "profileCheckedAt": "2026-12-23T00:19:45.820Z"
@@ -18677,7 +18675,7 @@
       "district": "Ernakulam",
       "latitude": 10.1528,
       "longitude": 76.767247,
-      "reportCount": 0,
+      "reportCount": 2,
       "address": "SKS KEERAMPARA, KEERAMPARA PO, PUNNEKKAD, 686681",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-17T23:30:26.334Z"
@@ -34394,7 +34392,7 @@
       "district": "Malkangiri",
       "latitude": 18.281869,
       "longitude": 81.988093,
-      "reportCount": 0,
+      "reportCount": 4,
       "address": "At./Po-Malkangiri Dist-Malkangiri",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-17T01:22:55.084Z"
@@ -44969,7 +44967,7 @@
       "profileCheckedAt": null
     },
     {
-      "id": 2427,
+      "id": 4927,
       "name": "Sivagiri RM",
       "stateId": 31,
       "state": "Tamil Nadu",
@@ -44982,7 +44980,7 @@
       "profileCheckedAt": null
     },
     {
-      "id": 4927,
+      "id": 2427,
       "name": "Sivagiri RM",
       "stateId": 31,
       "state": "Tamil Nadu",
@@ -46783,7 +46781,7 @@
       "district": "Hyderabad",
       "latitude": 17.506049,
       "longitude": 78.515518,
-      "reportCount": 1,
+      "reportCount": 0,
       "address": "",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-14T08:58:26.957Z"
@@ -47004,7 +47002,7 @@
       "district": "Bhadradri Kothagudem",
       "latitude": 17.67166437,
       "longitude": 80.89498129,
-      "reportCount": 1,
+      "reportCount": 0,
       "address": "Secretary Agril Market Committee Opp Khims Hospital Cherla Road Bhadrachalam Bhadradri Kothagudem Dist Pin: 507111",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-23T00:19:45.820Z"
@@ -49630,7 +49628,7 @@
       "district": "",
       "latitude": null,
       "longitude": null,
-      "reportCount": 7,
+      "reportCount": 0,
       "address": "",
       "coordinateSource": "AGMARKNET official profile has no verified coordinates",
       "profileCheckedAt": "2026-12-23T00:19:45.820Z"
