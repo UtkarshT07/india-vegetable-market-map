@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-25T00:02:07.412Z",
-  "reportDate": "25/12/2026",
+  "generatedAt": "2026-12-25T23:50:44.685Z",
+  "reportDate": "26/12/2026",
   "directorySource": "AGMARKNET official market catalogue; current produce reporters identified from AGMARKNET direct market details report",
   "coordinateSource": "AGMARKNET official market profiles; unverified locations are left unmapped",
   "sources": [
@@ -16,12 +16,10 @@
       "lineage": "This dataset is generated through AGMARKNET and is not independent corroboration."
     }
   ],
-  "totalReportedMarketsMatched": 1,
+  "totalReportedMarketsMatched": 0,
   "marketCount": 4179,
   "geocodedMarketCount": 1030,
-  "reportingMarketIds": [
-    4312
-  ],
+  "reportingMarketIds": [],
   "ambiguousRowsSkipped": 0,
   "markets": [
     {
@@ -19727,7 +19725,7 @@
       "district": "Kollam",
       "latitude": 8.9087479,
       "longitude": 76.694503,
-      "reportCount": 1,
+      "reportCount": 0,
       "address": "VFPCK SWASRAYA KARSHAKA SAMITHY,NALLILA P O,NALLILA,PIN- 691515",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-25T00:02:07.406Z"
