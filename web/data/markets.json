@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-24T00:09:23.772Z",
-  "reportDate": "24/12/2026",
+  "generatedAt": "2026-12-25T00:02:07.412Z",
+  "reportDate": "25/12/2026",
   "directorySource": "AGMARKNET official market catalogue; current produce reporters identified from AGMARKNET direct market details report",
   "coordinateSource": "AGMARKNET official market profiles; unverified locations are left unmapped",
   "sources": [
@@ -16,12 +16,11 @@
       "lineage": "This dataset is generated through AGMARKNET and is not independent corroboration."
     }
   ],
-  "totalReportedMarketsMatched": 2,
+  "totalReportedMarketsMatched": 1,
   "marketCount": 4179,
-  "geocodedMarketCount": 1029,
+  "geocodedMarketCount": 1030,
   "reportingMarketIds": [
-    2723,
-    3383
+    4312
   ],
   "ambiguousRowsSkipped": 0,
   "markets": [
@@ -18675,7 +18674,7 @@
       "district": "Ernakulam",
       "latitude": 10.1528,
       "longitude": 76.767247,
-      "reportCount": 2,
+      "reportCount": 0,
       "address": "SKS KEERAMPARA, KEERAMPARA PO, PUNNEKKAD, 686681",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-17T23:30:26.334Z"
@@ -19725,13 +19724,13 @@
       "name": "Nedumpana  VFPCK Market",
       "stateId": 17,
       "state": "Keralam",
-      "district": "",
-      "latitude": null,
-      "longitude": null,
-      "reportCount": 0,
-      "address": "",
-      "coordinateSource": "AGMARKNET official profile not checked",
-      "profileCheckedAt": null
+      "district": "Kollam",
+      "latitude": 8.9087479,
+      "longitude": 76.694503,
+      "reportCount": 1,
+      "address": "VFPCK SWASRAYA KARSHAKA SAMITHY,NALLILA P O,NALLILA,PIN- 691515",
+      "coordinateSource": "AGMARKNET official market profile",
+      "profileCheckedAt": "2026-12-25T00:02:07.406Z"
     },
     {
       "id": 4343,
@@ -34392,7 +34391,7 @@
       "district": "Malkangiri",
       "latitude": 18.281869,
       "longitude": 81.988093,
-      "reportCount": 4,
+      "reportCount": 0,
       "address": "At./Po-Malkangiri Dist-Malkangiri",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-17T01:22:55.084Z"
