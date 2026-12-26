@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-25T23:50:44.685Z",
-  "reportDate": "26/12/2026",
+  "generatedAt": "2026-12-26T23:31:07.204Z",
+  "reportDate": "27/12/2026",
   "directorySource": "AGMARKNET official market catalogue; current produce reporters identified from AGMARKNET direct market details report",
   "coordinateSource": "AGMARKNET official market profiles; unverified locations are left unmapped",
   "sources": [
@@ -16,10 +16,13 @@
       "lineage": "This dataset is generated through AGMARKNET and is not independent corroboration."
     }
   ],
-  "totalReportedMarketsMatched": 0,
+  "totalReportedMarketsMatched": 2,
   "marketCount": 4179,
   "geocodedMarketCount": 1030,
-  "reportingMarketIds": [],
+  "reportingMarketIds": [
+    1507,
+    2022
+  ],
   "ambiguousRowsSkipped": 0,
   "markets": [
     {
@@ -19907,7 +19910,7 @@
       "district": "Kottayam",
       "latitude": 9.7138,
       "longitude": 76.6829,
-      "reportCount": 0,
+      "reportCount": 17,
       "address": "Asst Director of Agriculture, ADA Office, Pala, Mini Civil Station,Thrippunithura, Main Road,Thrippu",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-12T10:30:33.490Z"
@@ -33765,7 +33768,7 @@
       "district": "Boudh",
       "latitude": 20.861631,
       "longitude": 84.231703,
-      "reportCount": 0,
+      "reportCount": 12,
       "address": "AT-Malisahi  Dist-Boudh, Odisha",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-10T12:58:54.384Z"
