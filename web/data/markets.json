@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-27T23:40:04.532Z",
-  "reportDate": "28/12/2026",
+  "generatedAt": "2026-12-29T02:52:52.221Z",
+  "reportDate": "29/12/2026",
   "directorySource": "AGMARKNET official market catalogue; current produce reporters identified from AGMARKNET direct market details report",
   "coordinateSource": "AGMARKNET official market profiles; unverified locations are left unmapped",
   "sources": [
@@ -16,10 +16,25 @@
       "lineage": "This dataset is generated through AGMARKNET and is not independent corroboration."
     }
   ],
-  "totalReportedMarketsMatched": 0,
+  "totalReportedMarketsMatched": 14,
   "marketCount": 4179,
-  "geocodedMarketCount": 1030,
-  "reportingMarketIds": [],
+  "geocodedMarketCount": 1031,
+  "reportingMarketIds": [
+    962,
+    1438,
+    1494,
+    1606,
+    1783,
+    1990,
+    2036,
+    2877,
+    2879,
+    3117,
+    3367,
+    3401,
+    3951,
+    4328
+  ],
   "ambiguousRowsSkipped": 0,
   "markets": [
     {
@@ -43,7 +58,7 @@
       "district": "North and Middle Andaman ",
       "latitude": 13.245947,
       "longitude": 92.972535,
-      "reportCount": 0,
+      "reportCount": 23,
       "address": "",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-10T12:56:12.509Z"
@@ -2376,7 +2391,7 @@
       "profileCheckedAt": null
     },
     {
-      "id": 4775,
+      "id": 3446,
       "name": "Rompicherla APMC",
       "stateId": 2,
       "state": "Andhra Pradesh",
@@ -2389,7 +2404,7 @@
       "profileCheckedAt": null
     },
     {
-      "id": 3446,
+      "id": 4775,
       "name": "Rompicherla APMC",
       "stateId": 2,
       "state": "Andhra Pradesh",
@@ -2500,7 +2515,7 @@
       "district": "YSR Kadapa",
       "latitude": 14.466756,
       "longitude": 78.969831,
-      "reportCount": 0,
+      "reportCount": 2,
       "address": "Secretary, AMC, Siddavatam, Cuddapah Dist.",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-09T19:29:17.234Z"
@@ -4733,13 +4748,13 @@
       "name": "Jamui APMC",
       "stateId": 5,
       "state": "Bihar",
-      "district": "",
-      "latitude": null,
-      "longitude": null,
-      "reportCount": 0,
-      "address": "",
-      "coordinateSource": "AGMARKNET official profile not checked",
-      "profileCheckedAt": null
+      "district": "Jamui",
+      "latitude": 24.931747,
+      "longitude": 86.227596,
+      "reportCount": 5,
+      "address": "APMC(Bazar Samiti)-Jamui, PO & Distt. Jamui\r\nBIHAR",
+      "coordinateSource": "AGMARKNET official market profile",
+      "profileCheckedAt": "2026-12-29T02:52:52.217Z"
     },
     {
       "id": 1478,
@@ -4840,10 +4855,10 @@
       "district": "",
       "latitude": null,
       "longitude": null,
-      "reportCount": 0,
+      "reportCount": 1,
       "address": "",
       "coordinateSource": "AGMARKNET official profile has no verified coordinates",
-      "profileCheckedAt": "2026-12-23T00:19:45.820Z"
+      "profileCheckedAt": "2026-12-29T02:52:52.217Z"
     },
     {
       "id": 3923,
@@ -18633,7 +18648,7 @@
       "district": "Kottayam",
       "latitude": 9.77,
       "longitude": 76.63,
-      "reportCount": 0,
+      "reportCount": 2,
       "address": "Swasraya Karshaka Samithi Kattampak, Kooveli, Thiruvambadi P.O, Kottayam PIN 686612",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-15T14:57:46.914Z"
@@ -20160,19 +20175,6 @@
       "profileCheckedAt": "2026-12-10T12:57:48.895Z"
     },
     {
-      "id": 4607,
-      "name": "Parathode VFPCK Market",
-      "stateId": 17,
-      "state": "Keralam",
-      "district": "",
-      "latitude": null,
-      "longitude": null,
-      "reportCount": 0,
-      "address": "",
-      "coordinateSource": "AGMARKNET official profile not checked",
-      "profileCheckedAt": null
-    },
-    {
       "id": 4601,
       "name": "Parathode VFPCK Market",
       "stateId": 17,
@@ -20184,6 +20186,19 @@
       "address": "VFPCK PARATHODU SWASRAYA KARSHAKA SAMITHY, KADAMAPUZHA BUILDING, CHOTTY JUNCTION, OPPOSITE TO BUS STOP, CHOTTY JUNCTION, PARATHODU,MUNDAKAYAM,KOTTAYAM.PIN:686512",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-10T13:06:25.969Z"
+    },
+    {
+      "id": 4607,
+      "name": "Parathode VFPCK Market",
+      "stateId": 17,
+      "state": "Keralam",
+      "district": "",
+      "latitude": null,
+      "longitude": null,
+      "reportCount": 0,
+      "address": "",
+      "coordinateSource": "AGMARKNET official profile not checked",
+      "profileCheckedAt": null
     },
     {
       "id": 3384,
@@ -21194,7 +21209,7 @@
       "district": "Thiruvananthapuram",
       "latitude": 8.7218833,
       "longitude": 76.8980032,
-      "reportCount": 0,
+      "reportCount": 1,
       "address": "Asst Director of Agriculture, ADA Office, Vamanapuram, Vamanapuram PO",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-10T12:57:59.682Z"
@@ -36625,7 +36640,7 @@
       "district": "Jalandhar",
       "latitude": 31.1676253,
       "longitude": 75.2113083,
-      "reportCount": 0,
+      "reportCount": 8,
       "address": "Market Committee, Lohian Khas, Distt.Jallandhar",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-12T10:30:41.834Z"
@@ -37613,10 +37628,10 @@
       "district": "",
       "latitude": null,
       "longitude": null,
-      "reportCount": 0,
+      "reportCount": 10,
       "address": "",
       "coordinateSource": "AGMARKNET official profile has no verified coordinates",
-      "profileCheckedAt": "2026-12-22T02:03:13.301Z"
+      "profileCheckedAt": "2026-12-29T02:52:52.217Z"
     },
     {
       "id": 2497,
@@ -44964,7 +44979,7 @@
       "profileCheckedAt": null
     },
     {
-      "id": 4927,
+      "id": 2427,
       "name": "Sivagiri RM",
       "stateId": 31,
       "state": "Tamil Nadu",
@@ -44977,7 +44992,7 @@
       "profileCheckedAt": null
     },
     {
-      "id": 2427,
+      "id": 4927,
       "name": "Sivagiri RM",
       "stateId": 31,
       "state": "Tamil Nadu",
@@ -48403,7 +48418,7 @@
       "district": "Nalgonda",
       "latitude": 17.145586,
       "longitude": 79.42333,
-      "reportCount": 0,
+      "reportCount": 1,
       "address": "Agril. Market Committee, Cheemalagadda, Nakrekal (V&M) - 508211",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-10T13:00:59.956Z"
@@ -48663,7 +48678,7 @@
       "district": "Khammam",
       "latitude": 17.2527287,
       "longitude": 80.1427443,
-      "reportCount": 0,
+      "reportCount": 1,
       "address": "beside Baktharamadasu Kalasketram, Khammam",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-10T13:01:00.256Z"
@@ -48923,7 +48938,7 @@
       "district": "Khammam",
       "latitude": 17.2095621,
       "longitude": 80.8372,
-      "reportCount": 0,
+      "reportCount": 1,
       "address": "Sathupally, Khammam Dist.",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-10T13:01:02.664Z"
@@ -49157,7 +49172,7 @@
       "district": "Siddipet",
       "latitude": 17.709485,
       "longitude": 78.613832,
-      "reportCount": 0,
+      "reportCount": 14,
       "address": "Agril.Market Committee Vantimamidi, Chinna Thimmapur (V) Mulugu (M) Siddipet (D), Ph:- 9010651700",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-10T13:01:04.989Z"
@@ -50964,7 +50979,7 @@
       "district": "Bulandshahar",
       "latitude": 28.584015,
       "longitude": 77.800175,
-      "reportCount": 0,
+      "reportCount": 7,
       "address": "APMC, Gulaothi, 203408",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-10T13:01:22.503Z"
@@ -53382,7 +53397,7 @@
       "district": "Paschim Bardhaman",
       "latitude": 23.690611,
       "longitude": 86.968666,
-      "reportCount": 0,
+      "reportCount": 6,
       "address": "Asansol Main Bazar P.O Asansol,P.S Asansol South, Pin 713301 Paschim Bardhaman",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-12T10:30:51.210Z"
