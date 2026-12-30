@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-29T02:52:52.221Z",
-  "reportDate": "29/12/2026",
+  "generatedAt": "2026-12-30T01:17:01.340Z",
+  "reportDate": "30/12/2026",
   "directorySource": "AGMARKNET official market catalogue; current produce reporters identified from AGMARKNET direct market details report",
   "coordinateSource": "AGMARKNET official market profiles; unverified locations are left unmapped",
   "sources": [
@@ -16,24 +16,19 @@
       "lineage": "This dataset is generated through AGMARKNET and is not independent corroboration."
     }
   ],
-  "totalReportedMarketsMatched": 14,
+  "totalReportedMarketsMatched": 9,
   "marketCount": 4179,
   "geocodedMarketCount": 1031,
   "reportingMarketIds": [
-    962,
-    1438,
-    1494,
-    1606,
-    1783,
-    1990,
+    1430,
+    1977,
     2036,
-    2877,
-    2879,
-    3117,
-    3367,
-    3401,
+    2723,
     3951,
-    4328
+    4357,
+    4358,
+    4588,
+    4624
   ],
   "ambiguousRowsSkipped": 0,
   "markets": [
@@ -58,7 +53,7 @@
       "district": "North and Middle Andaman ",
       "latitude": 13.245947,
       "longitude": 92.972535,
-      "reportCount": 23,
+      "reportCount": 0,
       "address": "",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-10T12:56:12.509Z"
@@ -2515,7 +2510,7 @@
       "district": "YSR Kadapa",
       "latitude": 14.466756,
       "longitude": 78.969831,
-      "reportCount": 2,
+      "reportCount": 0,
       "address": "Secretary, AMC, Siddavatam, Cuddapah Dist.",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-09T19:29:17.234Z"
@@ -4751,7 +4746,7 @@
       "district": "Jamui",
       "latitude": 24.931747,
       "longitude": 86.227596,
-      "reportCount": 5,
+      "reportCount": 0,
       "address": "APMC(Bazar Samiti)-Jamui, PO & Distt. Jamui\r\nBIHAR",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-29T02:52:52.217Z"
@@ -4858,7 +4853,7 @@
       "reportCount": 1,
       "address": "",
       "coordinateSource": "AGMARKNET official profile has no verified coordinates",
-      "profileCheckedAt": "2026-12-29T02:52:52.217Z"
+      "profileCheckedAt": "2026-12-30T01:17:01.337Z"
     },
     {
       "id": 3923,
@@ -17426,10 +17421,10 @@
       "district": "",
       "latitude": null,
       "longitude": null,
-      "reportCount": 0,
+      "reportCount": 1,
       "address": "",
       "coordinateSource": "AGMARKNET official profile has no verified coordinates",
-      "profileCheckedAt": "2026-12-17T23:31:15.667Z"
+      "profileCheckedAt": "2026-12-30T01:17:01.337Z"
     },
     {
       "id": 126,
@@ -18128,7 +18123,7 @@
       "district": "Pathanamthitta",
       "latitude": 9.1193619,
       "longitude": 76.8201976,
-      "reportCount": 0,
+      "reportCount": 1,
       "address": "",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-15T14:57:44.966Z"
@@ -18648,7 +18643,7 @@
       "district": "Kottayam",
       "latitude": 9.77,
       "longitude": 76.63,
-      "reportCount": 2,
+      "reportCount": 0,
       "address": "Swasraya Karshaka Samithi Kattampak, Kooveli, Thiruvambadi P.O, Kottayam PIN 686612",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-15T14:57:46.914Z"
@@ -19012,10 +19007,10 @@
       "district": "",
       "latitude": null,
       "longitude": null,
-      "reportCount": 0,
+      "reportCount": 1,
       "address": "",
       "coordinateSource": "AGMARKNET official profile has no verified coordinates",
-      "profileCheckedAt": "2026-12-22T02:03:13.301Z"
+      "profileCheckedAt": "2026-12-30T01:17:01.337Z"
     },
     {
       "id": 2668,
@@ -20039,10 +20034,10 @@
       "district": "",
       "latitude": null,
       "longitude": null,
-      "reportCount": 0,
+      "reportCount": 1,
       "address": "",
       "coordinateSource": "AGMARKNET official profile has no verified coordinates",
-      "profileCheckedAt": "2026-12-17T23:31:15.667Z"
+      "profileCheckedAt": "2026-12-30T01:17:01.337Z"
     },
     {
       "id": 1972,
@@ -21248,10 +21243,10 @@
       "district": "",
       "latitude": null,
       "longitude": null,
-      "reportCount": 0,
+      "reportCount": 1,
       "address": "",
       "coordinateSource": "AGMARKNET official profile has no verified coordinates",
-      "profileCheckedAt": "2026-12-17T23:31:15.667Z"
+      "profileCheckedAt": "2026-12-30T01:17:01.337Z"
     },
     {
       "id": 4331,
@@ -34404,7 +34399,7 @@
       "district": "Malkangiri",
       "latitude": 18.281869,
       "longitude": 81.988093,
-      "reportCount": 0,
+      "reportCount": 3,
       "address": "At./Po-Malkangiri Dist-Malkangiri",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-17T01:22:55.084Z"
@@ -35769,7 +35764,7 @@
       "district": "Gurdaspur",
       "latitude": 31.9518,
       "longitude": 75.3214,
-      "reportCount": 0,
+      "reportCount": 3,
       "address": "Market Committee, Dhariwal, Distt. Gurdaspur",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-10T12:59:13.886Z"
@@ -36640,7 +36635,7 @@
       "district": "Jalandhar",
       "latitude": 31.1676253,
       "longitude": 75.2113083,
-      "reportCount": 8,
+      "reportCount": 0,
       "address": "Market Committee, Lohian Khas, Distt.Jallandhar",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-12T10:30:41.834Z"
@@ -37628,7 +37623,7 @@
       "district": "",
       "latitude": null,
       "longitude": null,
-      "reportCount": 10,
+      "reportCount": 0,
       "address": "",
       "coordinateSource": "AGMARKNET official profile has no verified coordinates",
       "profileCheckedAt": "2026-12-29T02:52:52.217Z"
@@ -48418,7 +48413,7 @@
       "district": "Nalgonda",
       "latitude": 17.145586,
       "longitude": 79.42333,
-      "reportCount": 1,
+      "reportCount": 0,
       "address": "Agril. Market Committee, Cheemalagadda, Nakrekal (V&M) - 508211",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-10T13:00:59.956Z"
@@ -48678,7 +48673,7 @@
       "district": "Khammam",
       "latitude": 17.2527287,
       "longitude": 80.1427443,
-      "reportCount": 1,
+      "reportCount": 0,
       "address": "beside Baktharamadasu Kalasketram, Khammam",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-10T13:01:00.256Z"
@@ -48938,7 +48933,7 @@
       "district": "Khammam",
       "latitude": 17.2095621,
       "longitude": 80.8372,
-      "reportCount": 1,
+      "reportCount": 0,
       "address": "Sathupally, Khammam Dist.",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-10T13:01:02.664Z"
@@ -49172,7 +49167,7 @@
       "district": "Siddipet",
       "latitude": 17.709485,
       "longitude": 78.613832,
-      "reportCount": 14,
+      "reportCount": 0,
       "address": "Agril.Market Committee Vantimamidi, Chinna Thimmapur (V) Mulugu (M) Siddipet (D), Ph:- 9010651700",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-10T13:01:04.989Z"
@@ -50979,7 +50974,7 @@
       "district": "Bulandshahar",
       "latitude": 28.584015,
       "longitude": 77.800175,
-      "reportCount": 7,
+      "reportCount": 0,
       "address": "APMC, Gulaothi, 203408",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-10T13:01:22.503Z"
@@ -53397,7 +53392,7 @@
       "district": "Paschim Bardhaman",
       "latitude": 23.690611,
       "longitude": 86.968666,
-      "reportCount": 6,
+      "reportCount": 0,
       "address": "Asansol Main Bazar P.O Asansol,P.S Asansol South, Pin 713301 Paschim Bardhaman",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-12T10:30:51.210Z"
