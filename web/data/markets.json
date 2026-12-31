@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-30T01:17:01.340Z",
-  "reportDate": "30/12/2026",
+  "generatedAt": "2026-12-31T00:58:36.552Z",
+  "reportDate": "31/12/2026",
   "directorySource": "AGMARKNET official market catalogue; current produce reporters identified from AGMARKNET direct market details report",
   "coordinateSource": "AGMARKNET official market profiles; unverified locations are left unmapped",
   "sources": [
@@ -16,19 +16,12 @@
       "lineage": "This dataset is generated through AGMARKNET and is not independent corroboration."
     }
   ],
-  "totalReportedMarketsMatched": 9,
+  "totalReportedMarketsMatched": 2,
   "marketCount": 4179,
   "geocodedMarketCount": 1031,
   "reportingMarketIds": [
-    1430,
-    1977,
-    2036,
-    2723,
-    3951,
-    4357,
-    4358,
-    4588,
-    4624
+    1073,
+    3951
   ],
   "ambiguousRowsSkipped": 0,
   "markets": [
@@ -4853,7 +4846,7 @@
       "reportCount": 1,
       "address": "",
       "coordinateSource": "AGMARKNET official profile has no verified coordinates",
-      "profileCheckedAt": "2026-12-30T01:17:01.337Z"
+      "profileCheckedAt": "2026-12-31T00:58:36.545Z"
     },
     {
       "id": 3923,
@@ -17421,7 +17414,7 @@
       "district": "",
       "latitude": null,
       "longitude": null,
-      "reportCount": 1,
+      "reportCount": 0,
       "address": "",
       "coordinateSource": "AGMARKNET official profile has no verified coordinates",
       "profileCheckedAt": "2026-12-30T01:17:01.337Z"
@@ -18123,7 +18116,7 @@
       "district": "Pathanamthitta",
       "latitude": 9.1193619,
       "longitude": 76.8201976,
-      "reportCount": 1,
+      "reportCount": 0,
       "address": "",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-15T14:57:44.966Z"
@@ -19007,7 +19000,7 @@
       "district": "",
       "latitude": null,
       "longitude": null,
-      "reportCount": 1,
+      "reportCount": 0,
       "address": "",
       "coordinateSource": "AGMARKNET official profile has no verified coordinates",
       "profileCheckedAt": "2026-12-30T01:17:01.337Z"
@@ -20034,7 +20027,7 @@
       "district": "",
       "latitude": null,
       "longitude": null,
-      "reportCount": 1,
+      "reportCount": 0,
       "address": "",
       "coordinateSource": "AGMARKNET official profile has no verified coordinates",
       "profileCheckedAt": "2026-12-30T01:17:01.337Z"
@@ -21204,7 +21197,7 @@
       "district": "Thiruvananthapuram",
       "latitude": 8.7218833,
       "longitude": 76.8980032,
-      "reportCount": 1,
+      "reportCount": 0,
       "address": "Asst Director of Agriculture, ADA Office, Vamanapuram, Vamanapuram PO",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-10T12:57:59.682Z"
@@ -21243,7 +21236,7 @@
       "district": "",
       "latitude": null,
       "longitude": null,
-      "reportCount": 1,
+      "reportCount": 0,
       "address": "",
       "coordinateSource": "AGMARKNET official profile has no verified coordinates",
       "profileCheckedAt": "2026-12-30T01:17:01.337Z"
@@ -34399,7 +34392,7 @@
       "district": "Malkangiri",
       "latitude": 18.281869,
       "longitude": 81.988093,
-      "reportCount": 3,
+      "reportCount": 0,
       "address": "At./Po-Malkangiri Dist-Malkangiri",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-17T01:22:55.084Z"
@@ -35764,7 +35757,7 @@
       "district": "Gurdaspur",
       "latitude": 31.9518,
       "longitude": 75.3214,
-      "reportCount": 3,
+      "reportCount": 0,
       "address": "Market Committee, Dhariwal, Distt. Gurdaspur",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-10T12:59:13.886Z"
@@ -53314,7 +53307,7 @@
       "district": "Haridwar",
       "latitude": 29.8529718,
       "longitude": 77.8754471,
-      "reportCount": 0,
+      "reportCount": 3,
       "address": "Naveen mandi sthal, rampur chungi, roorkee",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-10T13:01:38.421Z"
