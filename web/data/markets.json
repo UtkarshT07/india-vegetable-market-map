@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-31T00:58:36.552Z",
-  "reportDate": "31/12/2026",
+  "generatedAt": "2027-01-01T01:20:04.740Z",
+  "reportDate": "01/01/2027",
   "directorySource": "AGMARKNET official market catalogue; current produce reporters identified from AGMARKNET direct market details report",
   "coordinateSource": "AGMARKNET official market profiles; unverified locations are left unmapped",
   "sources": [
@@ -20,8 +20,8 @@
   "marketCount": 4179,
   "geocodedMarketCount": 1031,
   "reportingMarketIds": [
-    1073,
-    3951
+    1606,
+    4454
   ],
   "ambiguousRowsSkipped": 0,
   "markets": [
@@ -4843,7 +4843,7 @@
       "district": "",
       "latitude": null,
       "longitude": null,
-      "reportCount": 1,
+      "reportCount": 0,
       "address": "",
       "coordinateSource": "AGMARKNET official profile has no verified coordinates",
       "profileCheckedAt": "2026-12-31T00:58:36.545Z"
@@ -23082,7 +23082,7 @@
       "district": "Narsinghpur",
       "latitude": 22.917168,
       "longitude": 78.7738008,
-      "reportCount": 0,
+      "reportCount": 1,
       "address": "F&V mandi Indra Ward, Gadarwara",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-09T19:29:10.018Z"
@@ -37616,10 +37616,10 @@
       "district": "",
       "latitude": null,
       "longitude": null,
-      "reportCount": 0,
+      "reportCount": 2,
       "address": "",
       "coordinateSource": "AGMARKNET official profile has no verified coordinates",
-      "profileCheckedAt": "2026-12-29T02:52:52.217Z"
+      "profileCheckedAt": "2027-01-01T01:20:04.736Z"
     },
     {
       "id": 2497,
@@ -53307,7 +53307,7 @@
       "district": "Haridwar",
       "latitude": 29.8529718,
       "longitude": 77.8754471,
-      "reportCount": 3,
+      "reportCount": 0,
       "address": "Naveen mandi sthal, rampur chungi, roorkee",
       "coordinateSource": "AGMARKNET official market profile",
       "profileCheckedAt": "2026-12-10T13:01:38.421Z"
